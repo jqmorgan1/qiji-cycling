@@ -49,7 +49,19 @@ App({
       if (savedRide && savedRide.oneLiner) {
         this.globalData.latestRide = Object.assign({}, DEFAULT_LATEST_RIDE, savedRide);
       }
+      const savedSnaps = wx.getStorageSync('qiji_recent_snaps');
+      if (Array.isArray(savedSnaps)) {
+        this.globalData.recentSnaps = savedSnaps;
+      }
     } catch (e) {}
+  },
+
+  addSnapRecord(snap) {
+    if (!snap) return;
+    const list = this.globalData.recentSnaps || [];
+    list.unshift(snap);
+    this.globalData.recentSnaps = list.slice(0, 12);
+    try { wx.setStorageSync('qiji_recent_snaps', this.globalData.recentSnaps); } catch (e) {}
   },
 
   updateLatestRide(ride) {
@@ -74,6 +86,7 @@ App({
     rider: Object.assign({}, DEFAULT_RIDER),
     badges: DEFAULT_BADGES.slice(),
     latestRide: Object.assign({}, DEFAULT_LATEST_RIDE),
+    recentSnaps: [],
     weather: {
       tempC: 12,
       dirText: '东北风',

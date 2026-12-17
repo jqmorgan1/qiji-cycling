@@ -215,9 +215,11 @@ Page({
 
   onOpenCare() {
     const no = this.data.rider.memberNo || 'No. 008';
+    const chain = vault.verifyChainIntegrity();
+    const head = chain.headHash || '0xQIJI000000000000';
     wx.showModal({
       title: '🛡 爱车链上数字出身证',
-      content: `编号：BIKE-SH-008-SL8\n累计：2,340 km · 摔车：0 次\n车店核销：3 次精洗 · 1 次 Fitting\n认证二手溢价：+¥6,500\n\n创始骑士（${no}）到店凭 QJ-008-9421 扫码享免费打气与链条快检。`,
+      content: `编号：BIKE-SH-008-SL8\n累计：2,340 km · 摔车：0 次\n车店核销：3 次精洗 · 1 次 Fitting\n链校验：${chain.valid ? '完整未篡改 ✓' : '待核验'}（${head.slice(0, 8)}...${head.slice(-4)}）\n\n创始骑士（${no}）到店凭 QJ-008-9421 扫码享免费打气与链条快检。`,
       confirmText: '约前滩快保',
       confirmColor: '#b8965a',
       success(res) {

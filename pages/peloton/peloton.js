@@ -22,6 +22,8 @@ Page({
     poiFilter: 'coffee',
     markers: [],
     showGovDrawer: false,
+    showAlbumDrawer: false,
+    albumItems: [],
     govTab: 'vote',
     govState: gov.loadState(),
     voteWeight: 1,
@@ -171,7 +173,38 @@ Page({
   onRouteTap(e) { this.applyRoute(e.currentTarget.dataset.id); },
   onPoiTap(e) { this.applyPoi(e.currentTarget.dataset.poi); },
 
-  onOpenAlbum() { wx.showToast({ title: '已挑出你的 9 张最帅大片', icon: 'none' }); },
+  onOpenAlbum() {
+    const app = getApp();
+    const realSnaps = (app && app.globalData && app.globalData.recentSnaps) || [];
+    const curated = [
+      { id: 'c1', title: '前滩滨江晨光破风', loc: '上海前滩滨江', badge: '滨江追光骑士 · L2 核证', hashShort: '0x7A91...3D5F', date: '周日 06:48', photographer: '林骁 · 跟拍' },
+      { id: 'c2', title: '滴水湖东岸 37km/h 轮转', loc: '临港滴水湖', badge: '百公里破风认证', hashShort: '0x3F82...C62B', date: '上周六', photographer: '陈默 · 领骑' },
+      { id: 'c3', title: '彩虹桥日出剪影', loc: '青浦淀山湖', badge: '晨光真迹 #0011', hashShort: '0x9B4C...1E08', date: '12月01日', photographer: '苏瑾 · 跟拍' }
+    ];
+    this.setData({
+      albumItems: realSnaps.concat(curated),
+      showAlbumDrawer: true
+    });
+  },
+
+  onCloseAlbum() {
+    this.setData({ showAlbumDrawer: false });
+  },
+
+  onEndorsePhoto(e) {
+    const { title, photographer } = e.currentTarget.dataset;
+    vault.record('trust_consensus', {
+      action: 'photo_endorse',
+      target: photographer,
+      title
+    }, { trustLevel: 'L2_LIVE_VERIFIED' });
+    wx.showToast({ title: `已向 ${photographer} 签发致谢章`, icon: 'success' });
+  },
+
+  onGoSnapFromAlbum() {
+    this.setData({ showAlbumDrawer: false });
+    wx.switchTab({ url: '/pages/lab/lab' });
+  },
 
   onOpenGovDrawer() {
     this.refreshGovState();

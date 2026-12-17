@@ -32,6 +32,7 @@
 1. **Clone 或 Fork 本仓库**，用 **微信开发者工具** 导入根目录。
 2. **修改唯一的城市配置文件 [`config/city-pack.js`](./config/city-pack.js)**：
    - 替换 `cityId`、`cityName`、`weatherCoords`（经纬度）、你们城市的 3 条经典路线和看车咖啡 / 厕所 / 打气点位。
+   - **开箱即用示例**：仓库已内置 `config/cities/` 下的 **北京妙峰山**、**成都天府绿道**、**杭州龙井** 三个现成城市包，直接复制覆盖 `config/city-pack.js` 即可秒切城市！
 3. **配置视觉/文本能力（二选一）**：
    - **推荐（正式上线）**：开通微信云开发，部署 `cloudfunctions/qiji-ai`，并在云函数环境变量设置 `ZHIPU_API_KEY`（详见 [LAUNCH.md](./LAUNCH.md)）。
    - **本地试跑**：复制 `config/local.example.js` 为 `config/local.secret.js`（已被 `.gitignore` 忽略），填入你自己的免费智谱 API Key。

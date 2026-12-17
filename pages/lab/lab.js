@@ -270,6 +270,16 @@ Page({
           const shortHash = entry.recordHash ? `${entry.recordHash.slice(0, 6)}...${entry.recordHash.slice(-4)}` : '';
           const seqLabel = '#' + String(12 + (entry.seq || 1)).padStart(4, '0');
           this.setData({ chainHashShort: shortHash, chainSeqLabel: seqLabel });
+          app.addSnapRecord({
+            id: entry.id,
+            title: patch['currentRide.title'],
+            loc,
+            badge,
+            hashShort: shortHash,
+            imgPath: framePath,
+            date: '刚刚',
+            photographer: app.globalData.rider.name
+          });
           cloudUtil.saveCloudReport({
             riderName: app.globalData.rider.name,
             trustLevel: 'L2',
