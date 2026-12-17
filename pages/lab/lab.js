@@ -199,7 +199,7 @@ Page({
 
     llm.smartSnapRouter(framePath)
       .then(info => {
-        // 静默运行 5 层防造假核证（物理极限 + 现场直拍/GPS锁 + 视觉防网图）
+        // 静默运行 6 层防造假核证（原图指纹查重 + 物理极限 + 现场直拍/GPS锁 + 视觉防网图）
         const check = antifraud.verifyRideData({
           captureSource: source,
           speedKmh: info.speed,
@@ -207,7 +207,8 @@ Page({
           distKm: info.dist,
           hasLiveGps: !!this._hasLiveGps,
           aiFlaggedFake: !!info.suspectFake,
-          aiFakeReason: info.fakeReason
+          aiFakeReason: info.fakeReason,
+          mediaPath: framePath
         });
 
         if (check.trustLevel === 'REJECTED') {

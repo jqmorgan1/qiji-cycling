@@ -1,7 +1,10 @@
 # 骑迹 QÍJÌ — 开源极简骑行微信小程序
 
 > **「凡所踏过，皆成骑迹。」**  
-> 极简三栏体验 · 隐形后台智能 · 防造假开放数据飞轮 · **MIT 开源，欢迎来抄，欢迎共建！**
+> 极简三栏体验 · 隐形后台智能 · 6 层防造假无币数据链 · **MIT 开源，欢迎来抄，欢迎共建！**
+
+- **手机在线交互演示（开启 GitHub Pages 后直达）**：[https://jqmorgan1.github.io/qiji-cycling/](https://jqmorgan1.github.io/qiji-cycling/)
+- **开放数据链协议**：[OPEN_SCHEMA.md](./OPEN_SCHEMA.md) · **微信上线清单**：[LAUNCH.md](./LAUNCH.md)
 
 ---
 
