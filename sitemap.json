@@ -1,0 +1,4 @@
+{
+  "desc": "骑迹 QÍJÌ 小程序索引配置",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

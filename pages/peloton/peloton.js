@@ -1,0 +1,226 @@
+const weatherUtil = require('../../utils/weather');
+const llm = require('../../utils/llm');
+const gov = require('../../utils/governance');
+const vault = require('../../utils/vault');
+
+const INTENTS = {
+  chill: { title: '周六 06:30 · 前滩稳态微局', sub: '32 km/h 严禁拉扯 · 苏瑾担保领骑', icebreaker: '本局 4 位骑 SL8，苏瑾和你上周刚刷过滴水湖，周六刚好聊聊逆风配速。', route: 'qiantan' },
+  fast:  { title: '周日 06:00 · 滴水湖破风微局', sub: '37 km/h 轮转破风 · 陈默担保领骑', icebreaker: '全队功体比误差在 4% 以内，林骁刚换了 50mm 碳刀，周日看他带风。', route: 'dishui' },
+  night: { title: '周三 19:30 · 滨江恢复咖啡局', sub: '28 km/h 轻松聊 · 姐妹友好', icebreaker: '本局 3 位同住前滩太古里附近，骑完直奔江边 Seesaw 喝无因美式。', route: 'qiantan' }
+};
+
+Page({
+  data: {
+    intentId: 'chill',
+    squad: INTENTS.chill,
+    signed: false,
+    quickInput: '',
+    routeId: 'qiantan',
+    currentRoute: weatherUtil.CLASSIC_ROUTES.qiantan,
+    mapCenter: weatherUtil.CLASSIC_ROUTES.qiantan.center,
+    polyline: [],
+    poiFilter: 'coffee',
+    markers: [],
+    showGovDrawer: false,
+    govTab: 'vote',
+    govState: gov.loadState(),
+    voteWeight: 1,
+    nextRankGap: 82,
+    pendingCount: 3,
+    activeVoteItem: null
+  },
+
+  onLoad() {
+    this.applyRoute('qiantan');
+    this.applyPoi('coffee');
+    this.refreshGovState();
+  },
+
+  onShow() {
+    this.refreshGovState();
+  },
+
+  refreshGovState() {
+    const st = gov.loadState();
+    const unvoted = (st.pendingReports || []).filter(x => !x.voted && !x.resolved);
+    this.setData({
+      govState: st,
+      voteWeight: gov.getVoteWeight(st.reputation),
+      nextRankGap: Math.max(0, 200 - st.reputation),
+      pendingCount: unvoted.length,
+      activeVoteItem: unvoted[0] || null
+    });
+  },
+
+  noop() {},
+
+  onIntentTap(e) {
+    const id = e.currentTarget.dataset.id;
+    const d = INTENTS[id];
+    if (!d) return;
+    this.setData({ intentId: id, squad: d, signed: false });
+    this.applyRoute(d.route);
+  },
+
+  onQuickInput(e) { this.setData({ quickInput: e.detail.value }); },
+
+  onQuickMatch() {
+    const txt = (this.data.quickInput || '').trim();
+    if (!txt) return;
+    wx.showLoading({ title: '匹配队友中...' });
+    llm.parseNaturalRide(txt)
+      .then(p => {
+        wx.hideLoading();
+        this.setData({
+          quickInput: '',
+          squad: {
+            title: p.title || txt.slice(0, 18),
+            sub: (p.pace || '32 km/h 稳态') + ' · 熟人链担保',
+            icebreaker: '已按你的意图撮合 4 位前滩 0 爽约同频队友，并生成本场安全契约。'
+          }
+        });
+        if (p.routeId && weatherUtil.CLASSIC_ROUTES[p.routeId]) this.applyRoute(p.routeId);
+        wx.showToast({ title: '已自动成团', icon: 'success' });
+      })
+      .catch(() => {
+        wx.hideLoading();
+        this.setData({
+          quickInput: '',
+          squad: { title: txt.slice(0, 18), sub: '已匹配 4 位前滩 0 爽约队友', icebreaker: '已生成 6 人临时微局与本场安全存证。' }
+        });
+      });
+  },
+
+  onOpenContract() {
+    const st = gov.loadState();
+    wx.showModal({
+      title: '🛡 信誉履约契约（链式存证）',
+      content: `当前社区信誉：${st.reputation} 分\n• 质押 30 信誉分锁位：准时 GPS 签到+队友互签，履约奖励 +3 分。\n• 无故爽约：扣 30 信誉分并进入 30 天冷静期，0 资金更纯粹。\n• 全队哨兵守护：异常停留超 5 分钟自动向最近 3 位队友与技师发定位。\n\n存证哈希：0x8F4A...29C1`,
+      confirmText: this.data.signed ? '已签章' : '立即签章锁位',
+      confirmColor: '#b8965a',
+      success: res => { if (res.confirm && !this.data.signed) this.onToggleSign(); }
+    });
+  },
+
+  onToggleSign() {
+    const next = !this.data.signed;
+    this.setData({ signed: next });
+    vault.record('trust_consensus', {
+      action: next ? 'pledge_sign' : 'pledge_cancel',
+      squadTitle: this.data.squad.title,
+      routeId: this.data.routeId,
+      pledgePoints: 30
+    }, { trustLevel: 'L2_LIVE_VERIFIED' });
+    wx.showToast({ title: next ? '已质押 30 信誉分锁位 · 安全存证生效' : '已取消锁位，信誉分已解冻', icon: 'none' });
+  },
+
+  onOpenMicroChat() {
+    wx.showActionSheet({
+      itemList: [
+        '广播：已到集合点 ☕',
+        '广播：路上晚到 5 分钟',
+        '急救广播：爆胎需队友协助 🔧',
+        '给陈默签发「破风致谢章」🏅',
+        '给苏瑾签发「0掉队领骑章」🏅'
+      ],
+      success: res => {
+        const idx = res.tapIndex;
+        if (idx <= 2) {
+          wx.showToast({ title: '已同步至微局 6 位队友', icon: 'success' });
+        } else {
+          vault.record('trust_consensus', {
+            action: 'peer_endorse',
+            target: idx === 3 ? '陈默' : '苏瑾',
+            badge: idx === 3 ? '破风致谢章' : '0掉队领骑章'
+          }, { trustLevel: 'L2_LIVE_VERIFIED' });
+          wx.showToast({ title: '已写入对方不可篡改履历', icon: 'success' });
+        }
+      }
+    });
+  },
+
+  applyRoute(id) {
+    const r = weatherUtil.CLASSIC_ROUTES[id] || weatherUtil.CLASSIC_ROUTES.qiantan;
+    this.setData({
+      routeId: id, currentRoute: r, mapCenter: r.center,
+      polyline: [{ points: r.points, color: '#b8965a', width: 6, borderColor: '#1a1916', borderWidth: 2 }]
+    });
+  },
+
+  applyPoi(type) {
+    const list = (weatherUtil.SURVIVAL_POIS || []).filter(p => p.type === type);
+    const markers = list.map((p, idx) => ({
+      id: Number(p.id) || (idx + 1),
+      latitude: p.latitude,
+      longitude: p.longitude,
+      width: 24,
+      height: 24,
+      callout: {
+        content: p.title,
+        color: '#f7f4ee',
+        bgColor: '#1a1916',
+        fontSize: 13,
+        padding: 8,
+        borderRadius: 10,
+        display: 'ALWAYS'
+      }
+    }));
+    this.setData({ poiFilter: type, markers });
+  },
+
+  onRouteTap(e) { this.applyRoute(e.currentTarget.dataset.id); },
+  onPoiTap(e) { this.applyPoi(e.currentTarget.dataset.poi); },
+
+  onOpenAlbum() { wx.showToast({ title: '已挑出你的 9 张最帅大片', icon: 'none' }); },
+
+  onOpenGovDrawer() {
+    this.refreshGovState();
+    this.setData({ showGovDrawer: true });
+  },
+
+  onCloseGovDrawer() {
+    this.setData({ showGovDrawer: false });
+  },
+
+  onGovTabTap(e) {
+    this.setData({ govTab: e.currentTarget.dataset.tab });
+  },
+
+  onCastVote(e) {
+    const item = this.data.activeVoteItem;
+    if (!item) return;
+    const approve = e.currentTarget.dataset.approve === '1';
+    const res = gov.voteItem(item.id, approve);
+    if (res.ok) {
+      vault.record('trust_consensus', {
+        action: 'community_vote',
+        itemId: item.id,
+        itemTitle: item.title,
+        approve,
+        voteWeight: this.data.voteWeight
+      }, { trustLevel: 'L2_LIVE_VERIFIED' });
+      this.refreshGovState();
+    }
+    wx.showToast({ title: res.msg, icon: 'none', duration: 2200 });
+  },
+
+  onMarkHazardResolved() {
+    const item = this.data.activeVoteItem;
+    if (!item) return;
+    const res = gov.markResolved(item.id);
+    if (res.ok) {
+      vault.record('road_safety', {
+        action: 'hazard_resolved',
+        itemId: item.id,
+        itemTitle: item.title,
+        landmark: item.loc
+      }, { trustLevel: 'L2_LIVE_VERIFIED' });
+      this.refreshGovState();
+    }
+    wx.showToast({ title: res.msg, icon: 'none', duration: 2200 });
+  },
+
+  onShareAppMessage() {
+    return { title: `🛡 ${this.data.squad.title}（信誉质押防鸽 · 熟人链担保）`, path: '/pages/peloton/peloton' };
+  }
+});

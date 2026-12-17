@@ -1,0 +1,157 @@
+<view class="container">
+  <!-- 1. 彻底干掉 BBS：只提意图，后台自动凑齐 4-6 位高信用队友 -->
+  <view class="card">
+    <view class="t-meta" style="color: #b8965a; font-weight: 600; margin-bottom: 14rpx;">你想怎么骑？后台自动凑齐同频队友</view>
+    <view class="chip-row" style="margin-top: 0;">
+      <view class="chip {{intentId === 'chill' ? 'active' : ''}}" data-id="chill" bindtap="onIntentTap">周六早 · 32稳态</view>
+      <view class="chip {{intentId === 'fast' ? 'active' : ''}}" data-id="fast" bindtap="onIntentTap">周日早 · 37拉扯</view>
+      <view class="chip {{intentId === 'night' ? 'active' : ''}}" data-id="night" bindtap="onIntentTap">夜骑 · 恢复咖啡</view>
+    </view>
+    <view style="display: flex; align-items: center; gap: 14rpx; background: #f6f3ec; padding: 14rpx 20rpx; border-radius: 20rpx; margin-top: 12rpx;">
+      <input style="flex: 1; font-size: 29rpx;" value="{{quickInput}}" bindinput="onQuickInput" confirm-type="send" bindconfirm="onQuickMatch" placeholder="或说一句意图：周六6点半不掉队" />
+      <view class="btn-gold" style="padding: 12rpx 24rpx; font-size: 27rpx; flex-shrink: 0;" bindtap="onQuickMatch">成团</view>
+    </view>
+  </view>
+
+  <!-- 2. 自动凑齐的 6 人微局 + 区块链思维安全履约契约 -->
+  <view class="card-dark">
+    <view class="row-between" style="margin-bottom: 12rpx;">
+      <view style="font-size: 27rpx; color: #d6bc8b; font-weight: 600;">已凑齐 5 位同频骑士</view>
+      <view class="badge-sage" style="background: rgba(61,107,89,0.28); color: #8ad1b3;">熟人链担保 · 0爽约</view>
+    </view>
+    <view class="serif" style="font-size: 44rpx; font-weight: 600;">{{squad.title}}</view>
+    <view class="t-meta-dark" style="margin-top: 6rpx;">{{squad.sub}}</view>
+
+    <!-- 后台隐形破冰，消灭死群 -->
+    <view style="margin: 22rpx 0; padding: 22rpx; border-radius: 20rpx; background: rgba(247,244,238,0.08); border: 1rpx solid rgba(214,188,139,0.25); font-size: 28rpx; color: #f7f4ee; line-height: 1.6;">
+      💬 {{squad.icebreaker}}
+    </view>
+
+    <!-- 信誉质押履约 + 电子安全存证哈希（0资金合规，个人主体秒过审） -->
+    <view style="padding: 20rpx 22rpx; border-radius: 20rpx; background: rgba(16,15,13,0.72); border: 1rpx solid rgba(214,188,139,0.28); margin-bottom: 24rpx;" bindtap="onOpenContract">
+      <view class="row-between">
+        <view>
+          <view style="font-size: 28rpx; color: #d6bc8b; font-weight: 600;">🛡 信誉质押 30 分 · 0 爽约履约</view>
+          <view class="num" style="font-size: 26rpx; color: rgba(247,244,238,0.62); margin-top: 4rpx;">安全存证 0x8F4A...29C1 · 全队哨兵守护 ›</view>
+        </view>
+        <view style="font-size: 27rpx; color: {{signed ? '#8ad1b3' : 'rgba(247,244,238,0.75)'}};">{{signed ? '已签章 ✓' : '查看'}}</view>
+      </view>
+    </view>
+
+    <view class="grid-2">
+      <view class="btn-gold" bindtap="onToggleSign">{{signed ? '已锁位 ✓' : '信誉签章锁位'}}</view>
+      <view class="btn-dark-ghost" bindtap="onOpenMicroChat">微局传话 / 致谢</view>
+    </view>
+  </view>
+
+  <!-- 3. 原生腾讯地图：经典路线 + 生存点位 -->
+  <view class="card">
+    <view class="chip-row" style="margin-top: 0;">
+      <view class="chip {{routeId === 'qiantan' ? 'active' : ''}}" data-id="qiantan" bindtap="onRouteTap">前滩</view>
+      <view class="chip {{routeId === 'dishui' ? 'active' : ''}}" data-id="dishui" bindtap="onRouteTap">滴水湖</view>
+      <view class="chip {{routeId === 'dianshan' ? 'active' : ''}}" data-id="dianshan" bindtap="onRouteTap">淀山湖</view>
+    </view>
+    <map class="route-map" latitude="{{mapCenter.latitude}}" longitude="{{mapCenter.longitude}}" scale="{{mapCenter.scale}}" polyline="{{polyline}}" markers="{{markers}}" show-location="true" enable-zoom="true" enable-scroll="true" />
+    <view class="t-h2">{{currentRoute.name}}</view>
+    <view class="chip-row" style="margin-bottom: 0;">
+      <view class="chip {{poiFilter === 'coffee' ? 'active' : ''}}" data-poi="coffee" bindtap="onPoiTap">☕ 看车咖啡</view>
+      <view class="chip {{poiFilter === 'wc' ? 'active' : ''}}" data-poi="wc" bindtap="onPoiTap">🚻 干净厕所</view>
+      <view class="chip {{poiFilter === 'repair' ? 'active' : ''}}" data-poi="repair" bindtap="onPoiTap">🔧 救急打气</view>
+    </view>
+  </view>
+
+  <!-- 4. 极简 2 大核心入口（砍掉低频杂项，聚焦公信共识与车队大片） -->
+  <view class="grid-2">
+    <view class="card-dark" style="margin: 0; padding: 26rpx 24rpx; display: flex; align-items: center; justify-content: space-between;" bindtap="onOpenGovDrawer">
+      <view>
+        <view style="font-size: 30rpx; font-weight: 600; color: #d6bc8b;">⚖️ 城市公信榜</view>
+        <view style="font-size: 26rpx; color: rgba(247,244,238,0.68); margin-top: 6rpx;">1 秒确真 · 待核 {{pendingCount}} 条</view>
+      </view>
+      <view style="font-size: 32rpx; color: #d6bc8b;">›</view>
+    </view>
+    <view class="card" style="margin: 0; padding: 26rpx 24rpx; display: flex; align-items: center; justify-content: space-between;" bindtap="onOpenAlbum">
+      <view>
+        <view style="font-size: 30rpx; font-weight: 600; color: #1c1a17;">📸 车队大片</view>
+        <view class="t-meta" style="margin-top: 6rpx;">本场精选 9 张</view>
+      </view>
+      <view style="font-size: 32rpx; color: #b8965a;">›</view>
+    </view>
+  </view>
+
+  <!-- 5. 黑金半屏抽屉：1 秒连刷确真 + 隐患生命周期复核 + 花钱买不到榜 + 公开流水 -->
+  <view wx:if="{{showGovDrawer}}" class="gov-mask" bindtap="onCloseGovDrawer">
+    <view class="gov-sheet" catchtap="noop">
+      <view class="row-between">
+        <view>
+          <view class="serif" style="font-size: 42rpx; font-weight: 600; color: #f7f4ee;">城市公信榜</view>
+          <view style="font-size: 27rpx; color: #d6bc8b; margin-top: 6rpx;">
+            信誉 {{govState.reputation}} 分 · 权重 {{voteWeight}} 票 · {{nextRankGap > 0 ? '距 2 票评审差 ' + nextRankGap + ' 分' : '已晋升城市评审'}}
+          </view>
+        </view>
+        <view style="font-size: 46rpx; color: rgba(247,244,238,0.6); padding: 0 12rpx;" bindtap="onCloseGovDrawer">×</view>
+      </view>
+
+      <view class="gov-tab-row">
+        <view class="gov-tab {{govTab === 'vote' ? 'active' : ''}}" data-tab="vote" bindtap="onGovTabTap">1 秒确真</view>
+        <view class="gov-tab {{govTab === 'board' ? 'active' : ''}}" data-tab="board" bindtap="onGovTabTap">公信榜</view>
+        <view class="gov-tab {{govTab === 'ledger' ? 'active' : ''}}" data-tab="ledger" bindtap="onGovTabTap">公开流水</view>
+      </view>
+
+      <!-- Tab 1：1 秒连刷确真 + 隐患已修复复核（RLHF 共识加速器） -->
+      <view wx:if="{{govTab === 'vote'}}">
+        <view wx:if="{{activeVoteItem}}" class="vote-card">
+          <view class="row-between" style="margin-bottom: 14rpx;">
+            <view class="badge-gold" style="background: rgba(214,188,139,0.18); color: #e6cfa1;">{{activeVoteItem.type}} · {{activeVoteItem.loc}}</view>
+            <view class="num" style="font-size: 27rpx; color: #8ad1b3;">净票 {{activeVoteItem.netVotes}} / 3</view>
+          </view>
+          <view style="font-size: 34rpx; font-weight: 600; line-height: 1.45; color: #f7f4ee; margin: 14rpx 0 10rpx;">{{activeVoteItem.title}}</view>
+          <view style="font-size: 27rpx; color: rgba(247,244,238,0.62); margin-bottom: 28rpx;">上报骑士：{{activeVoteItem.author}} · 现场直拍核证</view>
+
+          <view class="grid-2" style="margin-bottom: 16rpx;">
+            <view class="btn-gold" data-approve="1" bindtap="onCastVote">✓ 我路过，确真</view>
+            <view class="btn-dark-ghost" data-approve="0" bindtap="onCastVote">✕ 存疑</view>
+          </view>
+          <view wx:if="{{activeVoteItem.type === '道路隐患'}}" style="text-align: center; padding: 16rpx; border-radius: 18rpx; background: rgba(138,209,179,0.14); color: #8ad1b3; font-size: 28rpx; font-weight: 600;" bindtap="onMarkHazardResolved">
+            ✓ 路已修好 / 积水已退（标记已修复 +2 分）
+          </view>
+        </view>
+        <view wx:else class="vote-card" style="text-align: center; padding: 48rpx 28rpx;">
+          <view style="font-size: 36rpx; color: #d6bc8b; font-weight: 600;">今日待核证已全部清零 ✓</view>
+          <view style="font-size: 28rpx; color: rgba(247,244,238,0.68); margin-top: 12rpx;">已守护 {{govState.helpedCount}} 次通行 · 减碳 {{govState.carbonKg}} kg</view>
+        </view>
+      </view>
+
+      <!-- Tab 2：花钱买不到的三大公信榜 -->
+      <view wx:if="{{govTab === 'board'}}">
+        <view style="font-size: 27rpx; color: #d6bc8b; font-weight: 600; margin-bottom: 10rpx;">🛞 零软文器材榜（仅统计 L2 实测里程）</view>
+        <view wx:for="{{govState.gearBoard}}" wx:key="name" class="board-row">
+          <view>
+            <view style="font-size: 29rpx; font-weight: 600;">{{item.rank}}. {{item.name}}</view>
+            <view style="font-size: 26rpx; color: rgba(247,244,238,0.58); margin-top: 4rpx;">{{item.sub}}</view>
+          </view>
+          <view class="num" style="font-size: 27rpx; color: #d6bc8b; flex-shrink: 0;">{{item.metric}}</view>
+        </view>
+
+        <view style="font-size: 27rpx; color: #8ad1b3; font-weight: 600; margin: 26rpx 0 10rpx;">🛡 护路骑士榜（城市安全共建）</view>
+        <view wx:for="{{govState.civicBoard}}" wx:key="name" class="board-row">
+          <view>
+            <view style="font-size: 29rpx; font-weight: 600;">{{item.rank}}. {{item.name}}</view>
+            <view style="font-size: 26rpx; color: rgba(247,244,238,0.58); margin-top: 4rpx;">{{item.sub}}</view>
+          </view>
+          <view class="num" style="font-size: 27rpx; color: #8ad1b3; flex-shrink: 0;">{{item.metric}}</view>
+        </view>
+      </view>
+
+      <!-- Tab 3：公开透明信誉流水 -->
+      <view wx:if="{{govTab === 'ledger'}}">
+        <view wx:for="{{govState.ledger}}" wx:key="index" class="board-row">
+          <view style="flex: 1; padding-right: 16rpx;">
+            <view style="font-size: 28rpx; color: #f7f4ee;">{{item.reason}}</view>
+            <view style="font-size: 25rpx; color: rgba(247,244,238,0.5); margin-top: 4rpx;">{{item.time}}</view>
+          </view>
+          <view class="num" style="font-size: 30rpx; font-weight: 700; color: #8ad1b3;">{{item.delta}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

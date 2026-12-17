@@ -1,0 +1,9 @@
+{
+  "name": "qiji-ai",
+  "version": "1.0.0",
+  "description": "骑迹 QÍJÌ 智谱模型安全中转云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

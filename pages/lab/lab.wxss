@@ -1,0 +1,103 @@
+.cam-wrap {
+  position: relative;
+  width: 100%;
+  height: 82vh;
+  border-radius: 36rpx;
+  overflow: hidden;
+  background: #141310;
+}
+
+.live-cam {
+  width: 100%;
+  height: 100%;
+}
+
+.cam-top-bar {
+  position: absolute;
+  top: 28rpx;
+  left: 24rpx;
+  right: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.loc-pill {
+  background: rgba(20, 19, 16, 0.72);
+  border: 1rpx solid rgba(214, 188, 139, 0.4);
+  color: #f7f4ee;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 27rpx;
+  font-weight: 500;
+}
+
+.album-pill {
+  background: rgba(20, 19, 16, 0.72);
+  border: 1rpx solid rgba(247, 244, 238, 0.25);
+  color: #d6bc8b;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.cam-bottom-bar {
+  position: absolute;
+  bottom: 44rpx;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+
+.shutter-ring {
+  width: 148rpx;
+  height: 148rpx;
+  border-radius: 50%;
+  border: 6rpx solid rgba(214, 188, 139, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 19, 16, 0.32);
+}
+
+.shutter-core {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d7b87a 0%, #a98648 100%);
+}
+
+.shutter-core.recording {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
+  background: #c95f5f;
+}
+
+.cam-hint {
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  color: rgba(247, 244, 238, 0.88);
+  background: rgba(20, 19, 16, 0.56);
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+}
+
+.badge-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, rgba(214,188,139,0.24) 0%, rgba(184,150,90,0.10) 100%);
+  border: 1rpx solid rgba(214, 188, 139, 0.55);
+  color: #e6cfa1;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 18rpx;
+}

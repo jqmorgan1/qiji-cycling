@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/lab/lab",
+    "pages/peloton/peloton"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f6f3ec",
+    "navigationBarTitleText": "骑迹 QÍJÌ",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f3ec",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8c8478",
+    "selectedColor": "#d6bc8b",
+    "backgroundColor": "#1a1916",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "今日" },
+      { "pagePath": "pages/lab/lab", "text": "📷 拍" },
+      { "pagePath": "pages/peloton/peloton", "text": "约骑" }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于自动为你的骑行战报与徽章标注所在骑行地标"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation"],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
