@@ -5,10 +5,58 @@
 // 3. dailyRootSnapshot : 导出当日全网 Merkle Root 公开快照（可每日公示至 GitHub，防止任何单方改账）
 
 const cloud = require('wx-server-sdk');
+const https = require('https');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 const GENESIS_HASH = '0xQIJI000000000000';
+
+/**
+ * 预留合规外部联盟链锚定钩子（如腾讯至信链 / 蚂蚁链 / 长安链 / GitHub 公开根哈希镜像）
+ * 配置环境变量 EXTERNAL_ANCHOR_URL 后自动启用，未配置时零开销静默跳过。
+ */
+function anchorExternalChain(record) {
+  const anchorUrl = process.env.EXTERNAL_ANCHOR_URL || '';
+  if (!anchorUrl) return Promise.resolve({ skipped: true });
+
+  return new Promise(resolve => {
+    try {
+      const u = new URL(anchorUrl);
+      const body = JSON.stringify({
+        protocol: 'qiji-open-cycling-v1',
+        cityId: record.cityId,
+        serverHeight: record.serverHeight,
+        merkleRoot: record.merkleRoot,
+        blockHash: record.blockHash,
+        serverTs: record.serverTs
+      });
+      const headers = {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(body)
+      };
+      if (process.env.EXTERNAL_ANCHOR_TOKEN) {
+        headers['Authorization'] = `Bearer ${process.env.EXTERNAL_ANCHOR_TOKEN}`;
+      }
+      const req = https.request({
+        hostname: u.hostname,
+        port: u.port || 443,
+        path: u.pathname + u.search,
+        method: 'POST',
+        timeout: 4000,
+        headers
+      }, res => {
+        res.resume();
+        resolve({ anchored: res.statusCode >= 200 && res.statusCode < 300, statusCode: res.statusCode });
+      });
+      req.on('error', () => resolve({ anchored: false }));
+      req.on('timeout', () => { req.destroy(); resolve({ anchored: false }); });
+      req.write(body);
+      req.end();
+    } catch (e) {
+      resolve({ anchored: false });
+    }
+  });
+}
 
 exports.main = async (event) => {
   const { action, block } = event || {};
@@ -36,7 +84,8 @@ exports.main = async (event) => {
 
       // 只允许 add（只增不改），绝不提供 update / remove 接口
       await col.add({ data: record });
-      return { ok: true, serverHeight, prevServerHash, blockHash: record.blockHash };
+      const external = await anchorExternalChain(record);
+      return { ok: true, serverHeight, prevServerHash, blockHash: record.blockHash, external };
     }
 
     if (action === 'verifyChain') {
