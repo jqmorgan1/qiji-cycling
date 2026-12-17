@@ -192,6 +192,45 @@
   transform: rotate(10deg);
 }
 
+.feed-stamp-u {
+  left: 50%;
+  transform: translateX(-50%);
+  border: 3rpx solid #e6cfa1;
+  color: #161512;
+  background: #d6bc8b;
+}
+
+.tinder-btn {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  font-weight: 600;
+  box-shadow: 0 12rpx 28rpx rgba(24, 22, 18, 0.12);
+}
+
+.tinder-skip {
+  background: #fdfbf7;
+  color: #8a8175;
+  border: 2rpx solid rgba(28, 26, 23, 0.12);
+}
+
+.tinder-chat {
+  width: 96rpx;
+  height: 96rpx;
+  background: #1a1916;
+  color: #d6bc8b;
+  border: 2rpx solid rgba(214, 188, 139, 0.55);
+}
+
+.tinder-like {
+  background: linear-gradient(135deg, #d7b87a 0%, #a98648 100%);
+  color: #161512;
+}
+
 .waterfall {
   display: flex;
   gap: 16rpx;

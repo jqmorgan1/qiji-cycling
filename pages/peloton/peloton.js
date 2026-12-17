@@ -26,6 +26,14 @@ Page({
     poiFilter: 'coffee',
     markers: [],
     showGovDrawer: false,
+    showChatDrawer: false,
+    chatPeerTitle: '前滩稳态微局 · 6人',
+    chatIcebreaker: '你们都常刷前滩滨江，且均保持 0 爽约履约记录。',
+    chatInput: '',
+    chatMessages: [
+      { id: 'm1', sender: '苏瑾 · 领骑', text: '周六 06:30 前滩太古里南门集合，前 15km 32 稳态热身。', mine: false, time: '07:10' },
+      { id: 'm2', sender: '林骁 · SL8', text: '收到，我带 CO2 气瓶和内胎，顺便帮大家拍晨光大片。', mine: false, time: '07:14' }
+    ],
     govTab: 'vote',
     govState: gov.loadState(),
     voteWeight: 1,
@@ -48,6 +56,19 @@ Page({
 
   onShow() {
     this.refreshGovState();
+    const app = getApp();
+    if (app && app.globalData && app.globalData.pendingChatPeer) {
+      const peer = app.globalData.pendingChatPeer;
+      app.globalData.pendingChatPeer = null;
+      this.setData({
+        showChatDrawer: true,
+        chatPeerTitle: `${peer.name} · 1v1 破冰`,
+        chatIcebreaker: `你们都在「${peer.loc}」留下过 L2 真迹，可就「${peer.topic}」直接约下一场。`,
+        chatMessages: [
+          { id: 'p1', sender: peer.name, text: `刚看到你也常骑${peer.loc}，这周末有空一起刷一圈？`, mine: false, time: '刚刚' }
+        ]
+      });
+    }
   },
 
   refreshGovState() {
@@ -125,28 +146,52 @@ Page({
   },
 
   onOpenMicroChat() {
-    wx.showActionSheet({
-      itemList: [
-        '广播：已到集合点 ☕',
-        '广播：路上晚到 5 分钟',
-        '急救广播：爆胎需队友协助 🔧',
-        '给陈默签发「破风致谢章」🏅',
-        '给苏瑾签发「0掉队领骑章」🏅'
-      ],
-      success: res => {
-        const idx = res.tapIndex;
-        if (idx <= 2) {
-          wx.showToast({ title: '已同步至微局 6 位队友', icon: 'success' });
-        } else {
-          vault.record('trust_consensus', {
-            action: 'peer_endorse',
-            target: idx === 3 ? '陈默' : '苏瑾',
-            badge: idx === 3 ? '破风致谢章' : '0掉队领骑章'
-          }, { trustLevel: 'L2_LIVE_VERIFIED' });
-          wx.showToast({ title: '已写入对方不可篡改履历', icon: 'success' });
-        }
-      }
+    this.setData({
+      showChatDrawer: true,
+      chatPeerTitle: `${this.data.squad.title} · 微局`,
+      chatIcebreaker: this.data.squad.icebreaker
     });
+  },
+
+  onCloseChatDrawer() {
+    this.setData({ showChatDrawer: false });
+  },
+
+  onChatInput(e) {
+    this.setData({ chatInput: e.detail.value });
+  },
+
+  onSendChatMsg() {
+    const txt = (this.data.chatInput || '').trim();
+    if (!txt) return;
+    const msgs = this.data.chatMessages.concat([{
+      id: 'u_' + Date.now(),
+      sender: '我',
+      text: txt,
+      mine: true,
+      time: '刚刚'
+    }]);
+    this.setData({ chatMessages: msgs, chatInput: '' });
+  },
+
+  onQuickChatPhrase(e) {
+    const txt = e.currentTarget.dataset.text;
+    if (txt.includes('致谢章')) {
+      vault.record('trust_consensus', {
+        action: 'peer_endorse',
+        target: this.data.chatPeerTitle,
+        badge: '破风致谢章'
+      }, { trustLevel: 'L2_LIVE_VERIFIED' });
+      wx.showToast({ title: '已写入对方不可篡改履历', icon: 'success' });
+    }
+    const msgs = this.data.chatMessages.concat([{
+      id: 'q_' + Date.now(),
+      sender: '我',
+      text: txt,
+      mine: true,
+      time: '刚刚'
+    }]);
+    this.setData({ chatMessages: msgs });
   },
 
   applyRoute(id) {

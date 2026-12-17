@@ -161,4 +161,45 @@
       </view>
     </view>
   </view>
+
+  <!-- 6. 真人微局交流抽屉（上滑卡片或点微局直达，用完自动归档，告别死群） -->
+  <view wx:if="{{showChatDrawer}}" class="gov-mask" bindtap="onCloseChatDrawer">
+    <view class="gov-sheet" catchtap="noop">
+      <view class="row-between" style="margin-bottom: 16rpx;">
+        <view>
+          <view class="serif" style="font-size: 38rpx; font-weight: 600; color: #f7f4ee;">{{chatPeerTitle}}</view>
+          <view style="font-size: 24rpx; color: #8ad1b3; margin-top: 4rpx;">纯真人交流 · 活动结束自动归档履历</view>
+        </view>
+        <view style="font-size: 46rpx; color: rgba(247,244,238,0.6); padding: 0 12rpx;" bindtap="onCloseChatDrawer">×</view>
+      </view>
+
+      <!-- 后台静默破冰句 -->
+      <view style="padding: 18rpx 22rpx; border-radius: 18rpx; background: rgba(214,188,139,0.12); border: 1rpx solid rgba(214,188,139,0.28); font-size: 26rpx; color: #e6cfa1; margin-bottom: 20rpx;">
+        💬 {{chatIcebreaker}}
+      </view>
+
+      <!-- 消息流 -->
+      <view style="max-height: 360rpx; overflow-y: auto; margin-bottom: 20rpx;">
+        <view wx:for="{{chatMessages}}" wx:key="id" style="margin-bottom: 16rpx; display: flex; flex-direction: column; align-items: {{item.mine ? 'flex-end' : 'flex-start'}};">
+          <view style="font-size: 22rpx; color: rgba(247,244,238,0.5); margin-bottom: 6rpx;">{{item.sender}} · {{item.time}}</view>
+          <view style="max-width: 82%; padding: 16rpx 22rpx; border-radius: 20rpx; font-size: 28rpx; line-height: 1.45; background: {{item.mine ? '#d6bc8b' : 'rgba(247,244,238,0.10)'}}; color: {{item.mine ? '#161512' : '#f7f4ee'}};">
+            {{item.text}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 1 秒快捷约骑/致谢句 -->
+      <view style="display: flex; flex-wrap: wrap; gap: 10rpx; margin-bottom: 18rpx;">
+        <view style="padding: 10rpx 18rpx; border-radius: 999rpx; background: rgba(247,244,238,0.08); font-size: 25rpx; color: #f7f4ee;" data-text="周六 06:30 前滩集合，不见不散 ☕" bindtap="onQuickChatPhrase">周六 06:30 见 ☕</view>
+        <view style="padding: 10rpx 18rpx; border-radius: 999rpx; background: rgba(247,244,238,0.08); font-size: 25rpx; color: #f7f4ee;" data-text="我带队 33 稳态，绝不拉扯" bindtap="onQuickChatPhrase">33 稳态带风</view>
+        <view style="padding: 10rpx 18rpx; border-radius: 999rpx; background: rgba(214,188,139,0.20); font-size: 25rpx; color: #e6cfa1;" data-text="送你一枚「破风致谢章」🏅" bindtap="onQuickChatPhrase">发破风致谢章 🏅</view>
+      </view>
+
+      <!-- 真人手打输入栏 -->
+      <view style="display: flex; gap: 12rpx; align-items: center;">
+        <input style="flex: 1; background: rgba(247,244,238,0.10); color: #f7f4ee; padding: 18rpx 22rpx; border-radius: 20rpx; font-size: 28rpx;" placeholder="说一句真实的话..." placeholder-style="color: rgba(247,244,238,0.4);" value="{{chatInput}}" bindinput="onChatInput" confirm-type="send" bindconfirm="onSendChatMsg" />
+        <view class="btn-gold" style="padding: 18rpx 28rpx; font-size: 28rpx; flex-shrink: 0;" bindtap="onSendChatMsg">发送</view>
+      </view>
+    </view>
+  </view>
 </view>

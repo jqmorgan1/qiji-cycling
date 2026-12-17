@@ -121,113 +121,47 @@
     </header>
 
     <main class="px-4 pt-4 pb-6">
-      <!-- ==================== TAB 1: 今日（极简两卡） ==================== -->
+      <!-- ==================== TAB 1: 今日（Tinder 式极简一屏一卡 + 隐形先知预判） ==================== -->
       <section id="view-home" class="view-panel active">
-        <!-- 轻盈暖金守护细条（一白一黑一轻层次，呼吸感拉满） -->
-        <div id="btn-impact-banner" class="cursor-pointer mb-4 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#b8965a]/15 to-[#fdfbf7] border border-[#b8965a]/30 flex items-center justify-between">
-          <div class="text-[14.5px] text-[#3a342c]">
-            已守护 <strong id="impact-helped" class="num text-[#2f6b53]">1,840</strong> 次通行 · 减碳 <strong class="num text-[#9c793e]">46.2 kg</strong>
-          </div>
-          <span class="text-[13.5px] text-[#b8965a] font-semibold">真迹 12 ›</span>
-        </div>
-
-        <!-- Card 1: 今日出门（每一块均可点击钻取详情，零浪费） -->
-        <div class="card">
-          <div id="btn-weather-detail" class="flex items-baseline justify-between mb-4 cursor-pointer">
-            <div>
-              <div class="text-[14.5px] text-[#988f82]">上海前滩 · 此刻 ›</div>
-              <div class="serif num text-[34px] font-semibold leading-tight mt-0.5">12°C · 东北风 2 级</div>
-            </div>
-            <span class="text-[15px] text-[#b8965a] font-semibold">逐小时 →</span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div id="tile-route" class="bg-[#f6f3ec] rounded-2xl p-3.5 cursor-pointer active:scale-[0.97] transition-transform">
-              <div class="text-[14.5px] text-[#988f82]">路线 ›</div>
-              <div class="font-bold text-[18px] mt-1">先北后南</div>
-            </div>
-            <div id="tile-cloth" class="bg-[#f6f3ec] rounded-2xl p-3.5 cursor-pointer active:scale-[0.97] transition-transform">
-              <div class="text-[14.5px] text-[#988f82]">穿衣 ›</div>
-              <div class="font-bold text-[18px] mt-1">长袖马甲</div>
-            </div>
-            <div id="btn-psi" class="bg-[#f6f3ec] rounded-2xl p-3.5 cursor-pointer active:scale-[0.97] transition-transform">
-              <div class="text-[14.5px] text-[#988f82]">胎压 ›</div>
-              <div id="psi-val" class="num font-bold text-[18px] mt-1">68 / 72</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: 最近一次战报（点击数据区可进完整战报与群像荣誉） -->
-        <div class="card-dark">
-          <div id="btn-report-detail" class="cursor-pointer">
-            <div class="flex justify-between items-center mb-3">
-              <span class="text-[14.5px] text-[#d6bc8b] font-semibold tracking-wider">最近战报 ›</span>
-              <span id="r-date" class="text-[14.5px] text-[#f7f4ee]/60">周日 · 前滩滨江</span>
-            </div>
-
-            <div id="snap-preview-wrap" style="display:none;" class="mb-3.5 rounded-2xl overflow-hidden max-h-[200px]">
-              <img id="snap-preview-img" class="w-full h-[200px] object-cover" alt="实拍" />
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 py-3.5 border-y border-[#f7f4ee]/12 mb-4">
-              <div>
-                <div class="text-[14.5px] text-[#f7f4ee]/60">里程</div>
-                <div class="num text-[26px] font-bold"><span id="r-dist">68.4</span><span class="text-[14px] text-[#d6bc8b]"> km</span></div>
-              </div>
-              <div>
-                <div class="text-[14.5px] text-[#f7f4ee]/60">均速</div>
-                <div class="num text-[26px] font-bold"><span id="r-spd">36.6</span></div>
-              </div>
-              <div>
-                <div class="text-[14.5px] text-[#f7f4ee]/60">功率</div>
-                <div class="num text-[26px] font-bold text-[#d6bc8b]"><span id="r-np">254</span><span class="text-[14px]"> W</span></div>
-              </div>
-            </div>
-
-            <div id="r-line" class="text-[16px] text-[#f7f4ee] leading-relaxed mb-5">
-              「42km 顶风拉断集团，末段保住 88 踏频更稳。」
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <button id="btn-save-poster" class="btn-gold">存高清战报</button>
-            <button id="btn-share-group" class="btn-dark-ghost">发微信群</button>
-          </div>
-
-          <!-- 0.5 秒无感标注：悄悄沉淀“动作 → 体感 → 恢复”高价值健康因果数据 -->
-          <div class="mt-4 pt-3.5 border-t border-[#f7f4ee]/12 flex items-center justify-between gap-2">
-            <span class="text-[13.5px] text-[#f7f4ee]/60">骑后体感</span>
-            <div class="flex gap-1.5">
-              <button class="feel-btn px-3 py-1 rounded-full text-[13.5px] bg-[#3d6b59]/30 text-[#8ad1b3] border border-[#77b59b]/40 cursor-pointer" data-feel="轻盈">轻盈</button>
-              <button class="feel-btn px-3 py-1 rounded-full text-[13.5px] bg-[#f7f4ee]/10 text-[#f7f4ee]/80 border border-transparent cursor-pointer" data-feel="微酸">微酸</button>
-              <button class="feel-btn px-3 py-1 rounded-full text-[13.5px] bg-[#f7f4ee]/10 text-[#f7f4ee]/80 border border-transparent cursor-pointer" data-feel="膝紧">膝紧</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 资产 3：万元爱车的「链上数字出身证」 -->
-        <div id="btn-care-bar" class="card !py-3.5 !px-5 cursor-pointer flex items-center justify-between">
+        <!-- 1. 隐形先知预判细条（不写AI、不写预测，一句话点破天机，点击看逐小时天气） -->
+        <div id="btn-weather-detail" class="cursor-pointer mb-3.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#b8965a]/16 to-[#fdfbf7] border border-[#b8965a]/32 flex items-center justify-between gap-2">
           <div>
-            <div class="text-[15.5px] font-semibold">🛡 Tarmac SL8 · 数字出身证</div>
-            <div class="text-[13.5px] text-[#686156] mt-0.5">0 摔车 · 2,340 km · 链校验完整 ✓</div>
+            <div class="text-[14px] font-semibold text-[#1c1a17]">08:30 江边转东南风 3 级 · 6:30 先北后南省力 18%</div>
+            <div class="text-[12.5px] text-[#686156] mt-0.5">上海前滩 12°C · 已守护 <strong id="impact-helped" class="num text-[#2f6b53]">1,840</strong> 次通行</div>
           </div>
-          <span class="text-[15px] text-[#b8965a] font-semibold shrink-0">查看 →</span>
+          <span class="text-[13px] text-[#b8965a] font-semibold shrink-0">详情 ›</span>
         </div>
 
-        <!-- 板块 4：同城骑迹实拍流（双列瀑布流 + Tinder 左右划，直接放首页更好刷） -->
-        <div class="flex items-center justify-between mt-5 mb-3">
-          <div>
-            <div class="serif text-[21px] font-semibold leading-tight">上海前滩 · 骑迹流</div>
-            <div class="text-[13px] text-[#988f82] mt-0.5">实拍照片与视频 · 右滑致谢 / 确真</div>
+        <!-- 2. 核心：Tinder 极简全屏卡片堆（去掉所有瀑布流/切换按钮，单手滑到底） -->
+        <div id="home-swipe-wrap" class="mb-4"></div>
+
+        <!-- 3. 底部三联轻入口（工具全收纳，绝不抢视觉重心） -->
+        <div class="grid grid-cols-3 gap-2.5 text-center mb-3">
+          <div id="btn-report-detail" class="bg-[#fdfbf7] border border-[#1c1a17]/10 rounded-2xl py-3 px-2 cursor-pointer">
+            <div class="text-[12.5px] text-[#988f82]">我的战报</div>
+            <div class="num text-[17px] font-bold mt-0.5"><span id="r-dist">68.4</span> km</div>
           </div>
-          <div class="flex gap-1 bg-[#1c1a17]/6 p-1 rounded-full">
-            <button id="tab-wf" class="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#1a1916] text-[#d6bc8b] cursor-pointer">瀑布流</button>
-            <button id="tab-sw" class="px-3 py-1 rounded-full text-[13px] font-semibold text-[#686156] cursor-pointer">划卡片</button>
+          <div id="btn-psi" class="bg-[#fdfbf7] border border-[#1c1a17]/10 rounded-2xl py-3 px-2 cursor-pointer">
+            <div class="text-[12.5px] text-[#988f82]">今日胎压</div>
+            <div id="psi-val" class="num text-[17px] font-bold mt-0.5">68 / 72</div>
+          </div>
+          <div id="btn-care-bar" class="bg-[#fdfbf7] border border-[#1c1a17]/10 rounded-2xl py-3 px-2 cursor-pointer">
+            <div class="text-[12.5px] text-[#988f82]">数字出身证</div>
+            <div class="text-[16px] font-bold mt-0.5">0 摔车 ✓</div>
           </div>
         </div>
 
-        <div id="home-waterfall" class="grid grid-cols-2 gap-3 mb-4"></div>
-        <div id="home-swipe-wrap" class="hidden mb-4"></div>
+        <!-- 隐藏兼容桩（保证相机拍摄更新战报等旧事件零报错） -->
+        <div style="display:none;">
+          <div id="btn-impact-banner"></div>
+          <div id="tile-route"></div>
+          <div id="tile-cloth"></div>
+          <span id="r-date"></span><span id="r-spd"></span><span id="r-np"></span><div id="r-line"></div>
+          <div id="snap-preview-wrap"><img id="snap-preview-img" alt="" /></div>
+          <button id="btn-save-poster"></button>
+          <button id="btn-share-group"></button>
+          <div id="home-waterfall"></div>
+        </div>
       </section>
 
       <!-- ==================== TAB 2: 约骑（彻底干掉BBS：意图成团 + 履约安全契约 + 6人微局） ==================== -->
@@ -916,33 +850,69 @@
       }));
     }
 
+    function openHumanChat(peerName, loc, topic) {
+      const msgs = [
+        { s: peerName, t: `刚看到你也常骑${loc}，这周末有空一起刷一圈？`, mine: false }
+      ];
+      function paint() {
+        openModal(`💬 ${peerName} · 纯真人交流`, `
+          <div class="p-3 rounded-xl bg-[#b8965a]/12 border border-[#b8965a]/30 text-[13px] text-[#686156] mb-3">
+            你们都在「${loc}」留下过 L2 真迹，可就「${topic}」直接约下一场。
+          </div>
+          <div class="space-y-2 max-h-48 overflow-y-auto mb-3">
+            ${msgs.map(m => `<div class="flex ${m.mine ? 'justify-end' : 'justify-start'}"><div class="px-3.5 py-2 rounded-2xl text-[14px] max-w-[82%] ${m.mine ? 'bg-[#1a1916] text-[#d6bc8b]' : 'bg-[#f6f3ec] text-[#1c1a17]'}">${m.t}</div></div>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button class="q-say px-3 py-1 rounded-full bg-[#f6f3ec] text-[12.5px] cursor-pointer">周六 06:30 前滩见 ☕</button>
+            <button class="q-say px-3 py-1 rounded-full bg-[#f6f3ec] text-[12.5px] cursor-pointer">我带队 33 稳态</button>
+            <button class="q-say px-3 py-1 rounded-full bg-[#b8965a]/20 text-[#9c793e] text-[12.5px] font-semibold cursor-pointer">发破风致谢章 🏅</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="chat-real-in" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#f6f3ec] border border-[#1c1a17]/10 text-[14px]" placeholder="说一句真实的话..." />
+            <button id="chat-real-send" class="btn-gold !py-2 !px-4">发送</button>
+          </div>`);
+        document.querySelectorAll('.q-say').forEach(b => b.addEventListener('click', () => {
+          msgs.push({ s: '我', t: b.textContent, mine: true }); paint();
+        }));
+        document.getElementById('chat-real-send').addEventListener('click', () => {
+          const v = document.getElementById('chat-real-in').value.trim();
+          if (!v) return;
+          msgs.push({ s: '我', t: v, mine: true }); paint();
+        });
+      }
+      paint();
+    }
+
     function renderHomeSwipe() {
       const wrap = document.getElementById('home-swipe-wrap');
       if (!wrap) return;
       const it = HOME_FEED[homeFeedIdx % HOME_FEED.length];
       wrap.innerHTML = `
-        <div class="relative mb-3" style="min-height:255px; touch-action:none;">
-          <div class="absolute inset-x-3 top-2 bottom-[-6px] rounded-2xl bg-[#181714]/55 border border-[#d6bc8b]/20"></div>
-          <div id="h-swipe-card" class="relative z-10 rounded-2xl overflow-hidden bg-[#181714] text-[#f7f4ee] border border-[#d6bc8b]/40 select-none cursor-grab">
-            <span id="hs-r" class="hidden absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-lg border-2 border-[#8ad1b3] text-[#8ad1b3] text-[13px] font-bold -rotate-12 bg-black/60">🏅 致谢确真</span>
-            <span id="hs-l" class="hidden absolute top-3 right-3 z-20 px-2.5 py-0.5 rounded-lg border-2 border-[#d6bc8b] text-[#e6cfa1] text-[13px] font-bold rotate-12 bg-black/60">下一张 →</span>
-            <div class="p-3.5 flex flex-col justify-between" style="height:145px; background:${it.bg};">
+        <div class="relative mb-4" style="min-height:330px; touch-action:none;">
+          <div class="absolute inset-x-3 top-2 bottom-[-6px] rounded-3xl bg-[#181714]/55 border border-[#d6bc8b]/20"></div>
+          <div id="h-swipe-card" class="relative z-10 rounded-3xl overflow-hidden bg-[#181714] text-[#f7f4ee] border border-[#d6bc8b]/40 select-none cursor-grab shadow-xl">
+            <span id="hs-r" class="hidden absolute top-4 left-4 z-20 px-3 py-1 rounded-lg border-2 border-[#8ad1b3] text-[#8ad1b3] text-[14px] font-bold -rotate-12 bg-black/65">🏅 致谢确真</span>
+            <span id="hs-l" class="hidden absolute top-4 right-4 z-20 px-3 py-1 rounded-lg border-2 border-[#d6bc8b] text-[#e6cfa1] text-[14px] font-bold rotate-12 bg-black/65">下一张 →</span>
+            <div class="p-4 flex flex-col justify-between" style="height:215px; background:${it.bg};">
               <div class="flex justify-between">
-                <span class="text-[12px] bg-black/55 px-2.5 py-0.5 rounded-full">${it.isVideo ? '▶ 实拍视频' : '📷 现场大片'}</span>
-                <span class="num text-[12px] text-[#8ad1b3] bg-black/55 px-2.5 py-0.5 rounded-full">${it.hash}</span>
+                <span class="text-[12.5px] bg-black/55 px-3 py-1 rounded-full">${it.isVideo ? '▶ 实拍视频' : '📷 现场大片'}</span>
+                <span class="num text-[12px] text-[#8ad1b3] bg-black/55 px-2.5 py-1 rounded-full">L2 · ${it.hash}</span>
               </div>
-              <span class="text-[12.5px] text-[#e6cfa1] bg-black/55 px-2.5 py-0.5 rounded-lg self-start">📍 ${it.loc} · ${it.author}</span>
+              <div>
+                <span class="inline-block text-[12.5px] text-[#e6cfa1] bg-black/55 px-2.5 py-0.5 rounded-lg mb-2">📍 ${it.loc} · ${it.author}</span>
+                <div class="serif text-[22px] font-semibold leading-snug">${it.title}</div>
+              </div>
             </div>
             <div class="p-4">
-              <div class="serif text-[18px] font-semibold">${it.title}</div>
-              <div class="text-[13.5px] text-white/70 mt-1">${it.note}</div>
-              <div class="text-[12px] text-[#d6bc8b]/75 text-center mt-3 pt-2 border-t border-white/10">👈 左滑看下一张 · 👉 右滑致谢并核证</div>
+              <div class="text-[14.5px] text-white/80 leading-relaxed">「${it.note}」</div>
+              <div class="text-[12px] text-[#d6bc8b]/75 text-center mt-3.5 pt-2.5 border-t border-white/10">👈 左滑下一张 · 💬 中键约 TA 聊 · 👉 右滑致谢确真</div>
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="hs-btn-l" class="btn-outline !py-2">下一张</button>
-          <button id="hs-btn-r" class="btn-gold !py-2">🏅 致谢确真</button>
+        <div class="flex justify-center items-center gap-5 mb-2">
+          <button id="hs-btn-l" class="w-13 h-13 rounded-full bg-[#fdfbf7] border border-[#1c1a17]/15 text-[20px] text-[#8a8175] shadow cursor-pointer flex items-center justify-center" style="width:52px;height:52px;">✕</button>
+          <button id="hs-btn-chat" class="rounded-full bg-[#1a1916] border border-[#d6bc8b]/55 text-[19px] text-[#d6bc8b] shadow cursor-pointer flex items-center justify-center" style="width:46px;height:46px;">💬</button>
+          <button id="hs-btn-r" class="rounded-full text-[20px] text-[#161512] shadow cursor-pointer flex items-center justify-center" style="width:52px;height:52px;background:linear-gradient(135deg,#d7b87a,#a98648);">🏅</button>
         </div>`;
       const card = document.getElementById('h-swipe-card');
       const sr = document.getElementById('hs-r'), sl = document.getElementById('hs-l');
@@ -951,13 +921,14 @@
         card.style.transform = `translate3d(${ok ? 320 : -320}px,12px,0) rotate(${ok ? 15 : -15}deg)`;
         card.style.opacity = '0';
         setTimeout(() => {
-          if (ok && !it.liked) { it.liked = true; it.likes += 1; renderHomeWaterfall(); toast('🏅 右滑致谢确真 · 写入公开链'); }
+          if (ok && !it.liked) { it.liked = true; it.likes += 1; toast('🏅 右滑致谢确真 · 写入公开链'); }
           homeFeedIdx = (homeFeedIdx + 1) % HOME_FEED.length;
           renderHomeSwipe();
         }, 200);
       };
       document.getElementById('hs-btn-r').addEventListener('click', () => fly(true));
       document.getElementById('hs-btn-l').addEventListener('click', () => fly(false));
+      document.getElementById('hs-btn-chat').addEventListener('click', () => openHumanChat(it.author, it.loc, it.title));
       let sx = 0, cx = 0, drag = false;
       card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); drag = true; sx = e.clientX; cx = 0; card.style.transition = 'none'; });
       card.addEventListener('pointermove', e => {
@@ -976,21 +947,7 @@
       card.addEventListener('pointerup', end);
       card.addEventListener('pointercancel', end);
     }
-
-    document.getElementById('tab-wf').addEventListener('click', () => {
-      document.getElementById('tab-wf').className = 'px-3 py-1 rounded-full text-[13px] font-semibold bg-[#1a1916] text-[#d6bc8b] cursor-pointer';
-      document.getElementById('tab-sw').className = 'px-3 py-1 rounded-full text-[13px] font-semibold text-[#686156] cursor-pointer';
-      document.getElementById('home-waterfall').classList.remove('hidden');
-      document.getElementById('home-swipe-wrap').classList.add('hidden');
-    });
-    document.getElementById('tab-sw').addEventListener('click', () => {
-      document.getElementById('tab-sw').className = 'px-3 py-1 rounded-full text-[13px] font-semibold bg-[#1a1916] text-[#d6bc8b] cursor-pointer';
-      document.getElementById('tab-wf').className = 'px-3 py-1 rounded-full text-[13px] font-semibold text-[#686156] cursor-pointer';
-      document.getElementById('home-waterfall').classList.add('hidden');
-      document.getElementById('home-swipe-wrap').classList.remove('hidden');
-      renderHomeSwipe();
-    });
-    renderHomeWaterfall();
+    renderHomeSwipe();
 
     renderRoute('qiantan'); renderPeloton();
   })();

@@ -1,194 +1,90 @@
-<view class="container">
-  <!-- 极简顶栏：品牌 + 创始编号铭牌 -->
-  <view class="row-between" style="margin-bottom: 20rpx;">
+<view class="container" style="padding-top: 18rpx;">
+  <!-- 1. 极简顶栏：品牌 + 创始编号 -->
+  <view class="row-between" style="margin-bottom: 18rpx;">
     <view class="page-title serif" style="margin-bottom: 0;">骑迹</view>
     <view class="btn-outline" bindtap="onOpenProfile">{{rider.memberNo}} · {{rider.name}} ›</view>
   </view>
 
-  <!-- 轻盈暖金守护细条（极简呼吸感，与下方白卡/黑卡拉开层次） -->
-  <view class="impact-strip" bindtap="onOpenProfile">
-    <view style="font-size: 27rpx; color: #3a342c;">
-      已守护 <text class="num" style="color: #2f6b53; font-weight: 700;">{{helpedCount}}</text> 次通行 · 减碳 <text class="num" style="color: #9c793e; font-weight: 700;">{{carbonKg}} kg</text>
+  <!-- 2. 顶部轻提示细条（一句话给出风向与护膝建议，点击看逐小时天气与胎压） -->
+  <view class="impact-strip" bindtap="onOpenWeather">
+    <view style="flex: 1; padding-right: 12rpx;">
+      <view style="font-size: 27rpx; color: #1c1a17; font-weight: 600;">{{foresightLine}}</view>
+      <view style="font-size: 24rpx; color: #686156; margin-top: 4rpx;">{{cityName}} {{weather.tempC}}°C · {{weather.dirText}}{{weather.level}}级 · 已守护 {{helpedCount}} 次通行</view>
     </view>
-    <view style="font-size: 26rpx; color: #b8965a; font-weight: 600;">真迹 {{vaultL2Count}} ›</view>
+    <view style="font-size: 26rpx; color: #b8965a; font-weight: 600; flex-shrink: 0;">详情 ›</view>
   </view>
 
-  <!-- 卡片 1：今日前滩（每一块均可点进详情，绝不浪费） -->
-  <view class="card">
-    <view class="row-between" style="align-items: flex-start; margin-bottom: 26rpx;" bindtap="onOpenWeather">
-      <view>
-        <view class="t-meta">{{cityName}} · 此刻 ›</view>
-        <view class="serif num" style="font-size: 54rpx; font-weight: 600; margin-top: 6rpx;">{{weather.tempC}}°C · {{weather.dirText}}{{weather.level}}级</view>
-      </view>
-      <view style="font-size: 30rpx; color: #b8965a; font-weight: 600;">逐小时 →</view>
-    </view>
+  <!-- 3. 核心：Tinder 极简全屏卡片堆（无任何复杂切换，单手左滑跳过 / 右滑致谢确真 / 上滑约TA聊） -->
+  <view wx:if="{{activeFeedItem}}" class="home-deck" style="min-height: 620rpx;">
+    <view class="home-deck-ghost"></view>
+    <view
+      class="home-swipe-card {{homeSwipeAnim ? 'animating' : ''}}"
+      style="transform: translate3d({{homeSwipeX}}px, {{homeSwipeY}}px, 0) rotate({{homeSwipeRot}}deg); opacity: {{homeSwipeOpacity}};"
+      bindtouchstart="onHomeSwipeStart"
+      catchtouchmove="onHomeSwipeMove"
+      bindtouchend="onHomeSwipeEnd"
+    >
+      <view wx:if="{{homeSwipeHint === 'right'}}" class="feed-stamp feed-stamp-r">🏅 致谢确真</view>
+      <view wx:if="{{homeSwipeHint === 'left'}}" class="feed-stamp feed-stamp-l">下一张 →</view>
+      <view wx:if="{{homeSwipeHint === 'up'}}" class="feed-stamp feed-stamp-u">💬 约 TA 聊聊</view>
 
-    <view class="grid-3" style="text-align: center;">
-      <view class="tile" bindtap="onOpenRouteTip">
-        <view class="tile-k">路线 ›</view>
-        <view class="t-h2" style="margin-top: 8rpx;">{{routeAdvice}}</view>
-      </view>
-      <view class="tile" bindtap="onOpenClothTip">
-        <view class="tile-k">穿衣 ›</view>
-        <view class="t-h2" style="margin-top: 8rpx;">{{clothAdvice}}</view>
-      </view>
-      <view class="tile" bindtap="onTogglePsi">
-        <view class="tile-k">{{kneeCareMode ? '护膝胎压 ›' : '胎压 ›'}}</view>
-        <view class="num t-h2" style="margin-top: 8rpx;">{{psiFront}}/{{psiRear}}</view>
-      </view>
-    </view>
-
-    <view wx:if="{{showPsi}}" style="margin-top: 24rpx; padding-top: 20rpx; border-top: 1rpx solid rgba(28,26,23,0.08);">
-      <view class="row-between t-meta">
-        <text>人+车总重</text>
-        <text class="num" style="font-weight: 700; color: #1c1a17;">{{totalWeightKg}} kg</text>
-      </view>
-      <slider min="55" max="110" value="{{totalWeightKg}}" activeColor="#b8965a" bindchange="onWeightChange" />
-    </view>
-  </view>
-
-  <!-- 卡片 2：最近一次战报（点击数据区看完整详情与群像） -->
-  <view class="card-dark">
-    <view bindtap="onOpenReportDetail">
-      <view class="row-between" style="margin-bottom: 20rpx;">
-        <view style="font-size: 29rpx; color: #d6bc8b; font-weight: 600;">最近战报 ›</view>
-        <view class="t-meta-dark">{{latestRide.date}} · {{latestRide.location}}</view>
-      </view>
-
-      <view class="grid-3" style="padding: 24rpx 0; border-top: 1rpx solid rgba(247,244,238,0.12); border-bottom: 1rpx solid rgba(247,244,238,0.12); margin-bottom: 24rpx;">
-        <view>
-          <view class="m-k">里程</view>
-          <view class="m-v num">{{latestRide.distanceKm}}<text class="m-u">km</text></view>
+      <view class="feed-cover" style="height: 410rpx; background: {{activeFeedItem.bg}};">
+        <image wx:if="{{activeFeedItem.imgPath}}" src="{{activeFeedItem.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
+        <view style="position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;">
+          <view style="font-size: 25rpx; color: #f7f4ee; background: rgba(20,19,16,0.65); padding: 6rpx 18rpx; border-radius: 999rpx;">{{activeFeedItem.isVideo ? '▶ 实拍视频' : '📷 现场大片'}}</view>
+          <view class="num" style="font-size: 24rpx; color: #8ad1b3; background: rgba(20,19,16,0.65); padding: 6rpx 16rpx; border-radius: 999rpx;">L2 · {{activeFeedItem.hashShort}}</view>
         </view>
-        <view>
-          <view class="m-k">均速</view>
-          <view class="m-v num">{{latestRide.avgSpeed}}</view>
-        </view>
-        <view>
-          <view class="m-k">功率</view>
-          <view class="m-v num" style="color: #d6bc8b;">{{latestRide.np}}<text class="m-u">W</text></view>
+        <view style="position: relative; z-index: 2;">
+          <view style="display: inline-block; font-size: 25rpx; color: #e6cfa1; background: rgba(20,19,16,0.62); padding: 6rpx 16rpx; border-radius: 12rpx; margin-bottom: 12rpx;">📍 {{activeFeedItem.loc}} · {{activeFeedItem.author}}</view>
+          <view class="serif" style="font-size: 42rpx; font-weight: 600; color: #f7f4ee; line-height: 1.3;">{{activeFeedItem.title}}</view>
         </view>
       </view>
 
-      <view class="t-body" style="color: #f7f4ee; margin-bottom: 28rpx;">
-        「{{latestRide.oneLiner}}」
-      </view>
-    </view>
-
-    <view class="grid-2">
-      <view class="btn-gold" bindtap="onGoSnapReport">📷 去拍新战报</view>
-      <button class="btn-dark-ghost" open-type="share">发微信群</button>
-    </view>
-
-    <!-- 0.5 秒无感标注：沉淀“动作 → 体感 → 恢复”健康因果数据 -->
-    <view class="row-between" style="margin-top: 24rpx; padding-top: 20rpx; border-top: 1rpx solid rgba(247,244,238,0.12);">
-      <view class="t-meta-dark">骑后体感</view>
-      <view style="display: flex; gap: 12rpx;">
-        <view class="badge-sage" style="background: {{postFeel === '轻盈' ? 'rgba(61,107,89,0.55)' : 'rgba(247,244,238,0.10)'}}; color: #f7f4ee;" data-feel="轻盈" bindtap="onFeelTap">轻盈</view>
-        <view class="badge-gold" style="background: {{postFeel === '微酸' ? 'rgba(184,150,90,0.55)' : 'rgba(247,244,238,0.10)'}}; color: #f7f4ee;" data-feel="微酸" bindtap="onFeelTap">微酸</view>
-        <view class="badge-rose" style="background: {{postFeel === '膝紧' ? 'rgba(184,123,123,0.65)' : 'rgba(247,244,238,0.10)'}}; color: #f7f4ee;" data-feel="膝紧" bindtap="onFeelTap">膝紧</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 资产 3：万元爱车链上数字出身证 -->
-  <view class="card" style="padding: 24rpx 28rpx;" bindtap="onOpenCare">
-    <view class="row-between">
-      <view>
-        <view class="t-h2">🛡 {{rider.bike}} · 数字出身证</view>
-        <view class="t-meta" style="margin-top: 4rpx;">0 摔车 · 2,340 km · 链校验完整 ✓</view>
-      </view>
-      <view style="font-size: 29rpx; color: #b8965a; font-weight: 600;">查看 →</view>
-    </view>
-  </view>
-
-  <!-- 板块 4：同城骑迹实拍流（支持 Tinder 左右划 + 双列瀑布流，从约骑移至首页更好刷） -->
-  <view class="row-between" style="margin: 28rpx 0 18rpx;">
-    <view>
-      <view class="serif" style="font-size: 40rpx; font-weight: 600;">{{cityName}} · 骑迹流</view>
-      <view class="t-meta" style="margin-top: 2rpx;">实拍照片与视频 · 右滑致谢 / 确真</view>
-    </view>
-    <view class="feed-switch">
-      <view class="feed-tab {{feedView === 'waterfall' ? 'active' : ''}}" data-mode="waterfall" bindtap="onFeedViewTap">瀑布流</view>
-      <view class="feed-tab {{feedView === 'swipe' ? 'active' : ''}}" data-mode="swipe" bindtap="onFeedViewTap">划卡片</view>
-    </view>
-  </view>
-
-  <!-- 视图 A：双列错落瀑布流（高颜值大片 + 视频角标 + 一键致谢） -->
-  <view wx:if="{{feedView === 'waterfall'}}" class="waterfall" style="margin-bottom: 24rpx;">
-    <view class="wf-col">
-      <view wx:for="{{wfLeft}}" wx:key="id" class="wf-card" data-id="{{item.id}}" bindtap="onFeedCardTap">
-        <view class="wf-media" style="height: {{item.tall ? '300rpx' : '220rpx'}}; background: {{item.bg}};">
-          <image wx:if="{{item.imgPath}}" src="{{item.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
-          <view style="position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;">
-            <view style="font-size: 23rpx; color: #f7f4ee; background: rgba(20,19,16,0.62); padding: 4rpx 14rpx; border-radius: 999rpx;">{{item.isVideo ? '▶ 视频' : '📷 实拍'}}</view>
-            <view style="font-size: 23rpx; color: #8ad1b3; background: rgba(20,19,16,0.62); padding: 4rpx 12rpx; border-radius: 999rpx;">L2</view>
-          </view>
-          <view style="position: relative; z-index: 2; font-size: 24rpx; color: #e6cfa1; background: rgba(20,19,16,0.58); padding: 6rpx 14rpx; border-radius: 12rpx; align-self: flex-start;">📍 {{item.loc}}</view>
-        </view>
-        <view style="padding: 18rpx 18rpx 20rpx;">
-          <view style="font-size: 28rpx; font-weight: 600; color: #1c1a17; line-height: 1.4;">{{item.title}}</view>
-          <view class="row-between" style="margin-top: 12rpx;">
-            <view style="font-size: 24rpx; color: #686156;">{{item.author}}</view>
-            <view style="font-size: 25rpx; color: {{item.liked ? '#2f6b53' : '#b8965a'}}; font-weight: 600;" data-id="{{item.id}}" catchtap="onQuickEndorse">🏅 {{item.likes}}</view>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <view class="wf-col">
-      <view wx:for="{{wfRight}}" wx:key="id" class="wf-card" data-id="{{item.id}}" bindtap="onFeedCardTap">
-        <view class="wf-media" style="height: {{item.tall ? '300rpx' : '220rpx'}}; background: {{item.bg}};">
-          <image wx:if="{{item.imgPath}}" src="{{item.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
-          <view style="position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;">
-            <view style="font-size: 23rpx; color: #f7f4ee; background: rgba(20,19,16,0.62); padding: 4rpx 14rpx; border-radius: 999rpx;">{{item.isVideo ? '▶ 视频' : '📷 实拍'}}</view>
-            <view style="font-size: 23rpx; color: #8ad1b3; background: rgba(20,19,16,0.62); padding: 4rpx 12rpx; border-radius: 999rpx;">L2</view>
-          </view>
-          <view style="position: relative; z-index: 2; font-size: 24rpx; color: #e6cfa1; background: rgba(20,19,16,0.58); padding: 6rpx 14rpx; border-radius: 12rpx; align-self: flex-start;">📍 {{item.loc}}</view>
-        </view>
-        <view style="padding: 18rpx 18rpx 20rpx;">
-          <view style="font-size: 28rpx; font-weight: 600; color: #1c1a17; line-height: 1.4;">{{item.title}}</view>
-          <view class="row-between" style="margin-top: 12rpx;">
-            <view style="font-size: 24rpx; color: #686156;">{{item.author}}</view>
-            <view style="font-size: 25rpx; color: {{item.liked ? '#2f6b53' : '#b8965a'}}; font-weight: 600;" data-id="{{item.id}}" catchtap="onQuickEndorse">🏅 {{item.likes}}</view>
-          </view>
+      <view style="padding: 24rpx 28rpx 26rpx;">
+        <view style="font-size: 28rpx; color: rgba(247,244,238,0.82); line-height: 1.55;">「{{activeFeedItem.note}}」</view>
+        <view style="font-size: 24rpx; color: rgba(214,188,139,0.72); text-align: center; margin-top: 22rpx; padding-top: 14rpx; border-top: 1rpx solid rgba(247,244,238,0.10);">
+          👈 左滑下一张 · 👆 上滑找 TA 聊 · 👉 右滑致谢确真
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 视图 B：Tinder 式左右跟手划大片（右滑致谢/确真 · 左滑下一张） -->
-  <view wx:else style="margin-bottom: 24rpx;">
-    <view wx:if="{{activeFeedItem}}">
-      <view class="home-deck">
-        <view class="home-deck-ghost"></view>
-        <view
-          class="home-swipe-card {{homeSwipeAnim ? 'animating' : ''}}"
-          style="transform: translate3d({{homeSwipeX}}px, {{homeSwipeY}}px, 0) rotate({{homeSwipeRot}}deg); opacity: {{homeSwipeOpacity}};"
-          bindtouchstart="onHomeSwipeStart"
-          catchtouchmove="onHomeSwipeMove"
-          bindtouchend="onHomeSwipeEnd"
-        >
-          <view wx:if="{{homeSwipeHint === 'right'}}" class="feed-stamp feed-stamp-r">🏅 致谢确真</view>
-          <view wx:if="{{homeSwipeHint === 'left'}}" class="feed-stamp feed-stamp-l">下一张 →</view>
-          <view class="feed-cover" style="background: {{activeFeedItem.bg}};">
-            <image wx:if="{{activeFeedItem.imgPath}}" src="{{activeFeedItem.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
-            <view style="position: relative; z-index: 2; display: flex; justify-content: space-between;">
-              <view style="font-size: 25rpx; color: #f7f4ee; background: rgba(20,19,16,0.65); padding: 6rpx 16rpx; border-radius: 999rpx;">{{activeFeedItem.isVideo ? '▶ 实拍视频' : '📷 现场大片'}}</view>
-              <view class="num" style="font-size: 24rpx; color: #8ad1b3; background: rgba(20,19,16,0.65); padding: 6rpx 16rpx; border-radius: 999rpx;">{{activeFeedItem.hashShort}}</view>
-            </view>
-            <view style="position: relative; z-index: 2; font-size: 26rpx; color: #e6cfa1; background: rgba(20,19,16,0.62); padding: 6rpx 16rpx; border-radius: 12rpx; align-self: flex-start;">📍 {{activeFeedItem.loc}} · {{activeFeedItem.author}}</view>
-          </view>
-          <view style="padding: 24rpx 26rpx 26rpx;">
-            <view class="serif" style="font-size: 36rpx; font-weight: 600;">{{activeFeedItem.title}}</view>
-            <view style="font-size: 27rpx; color: rgba(247,244,238,0.72); margin-top: 8rpx;">{{activeFeedItem.note}}</view>
-            <view style="font-size: 25rpx; color: rgba(214,188,139,0.75); text-align: center; margin-top: 20rpx; padding-top: 14rpx; border-top: 1rpx solid rgba(247,244,238,0.10);">👈 左滑看下一张 · 👉 右滑致谢并核证</view>
-          </view>
-        </view>
-      </view>
-      <view class="grid-2">
-        <view class="btn-outline" style="text-align: center;" bindtap="onHomeSwipeBtnLeft">下一张</view>
-        <view class="btn-gold" bindtap="onHomeSwipeBtnRight">🏅 致谢确真</view>
+  <!-- 卡片下方 3 枚极简圆形手势兜底键（Tinder 经典手感） -->
+  <view style="display: flex; justify-content: center; align-items: center; gap: 36rpx; margin: 22rpx 0 28rpx;">
+    <view class="tinder-btn tinder-skip" bindtap="onHomeSwipeBtnLeft">✕</view>
+    <view class="tinder-btn tinder-chat" bindtap="onHomeSwipeBtnUp">💬</view>
+    <view class="tinder-btn tinder-like" bindtap="onHomeSwipeBtnRight">🏅</view>
+  </view>
+
+  <!-- 4. 极简底部三联轻入口（工具全收纳，绝不抢视觉重心） -->
+  <view class="grid-3" style="text-align: center; margin-bottom: 18rpx;">
+    <view class="tile" bindtap="onOpenReportDetail">
+      <view class="tile-k">我的战报</view>
+      <view class="num t-h2" style="margin-top: 6rpx;">{{latestRide.distanceKm}}km</view>
+    </view>
+    <view class="tile" bindtap="onTogglePsi">
+      <view class="tile-k">{{kneeCareMode ? '护膝胎压' : '今日胎压'}}</view>
+      <view class="num t-h2" style="margin-top: 6rpx;">{{psiFront}}/{{psiRear}}</view>
+    </view>
+    <view class="tile" bindtap="onOpenCare">
+      <view class="tile-k">数字出身证</view>
+      <view class="t-h2" style="margin-top: 6rpx;">0 摔车 ✓</view>
+    </view>
+  </view>
+
+  <!-- 展开的胎压与 0.5 秒骑后体感微调条（按需展开，平时隐藏） -->
+  <view wx:if="{{showPsi}}" class="card" style="padding: 24rpx 28rpx;">
+    <view class="row-between t-meta">
+      <text>人+车总重 · 胎压速算</text>
+      <text class="num" style="font-weight: 700; color: #1c1a17;">{{totalWeightKg}} kg</text>
+    </view>
+    <slider min="55" max="110" value="{{totalWeightKg}}" activeColor="#b8965a" bindchange="onWeightChange" />
+    <view class="row-between" style="margin-top: 16rpx; padding-top: 16rpx; border-top: 1rpx solid rgba(28,26,23,0.08);">
+      <view class="t-meta">骑后体感</view>
+      <view style="display: flex; gap: 10rpx;">
+        <view class="chip {{postFeel === '轻盈' ? 'active' : ''}}" style="padding: 8rpx 20rpx;" data-feel="轻盈" bindtap="onFeelTap">轻盈</view>
+        <view class="chip {{postFeel === '微酸' ? 'active' : ''}}" style="padding: 8rpx 20rpx;" data-feel="微酸" bindtap="onFeelTap">微酸</view>
+        <view class="chip {{postFeel === '膝紧' ? 'active' : ''}}" style="padding: 8rpx 20rpx;" data-feel="膝紧" bindtap="onFeelTap">膝紧</view>
       </view>
     </view>
   </view>
@@ -199,12 +95,11 @@
       <view class="row-between" style="margin-bottom: 12rpx;">
         <view>
           <view class="serif" style="font-size: 44rpx; font-weight: 600;">我的档案</view>
-          <view style="font-size: 26rpx; color: #b8965a; font-weight: 600; margin-top: 4rpx;">FOUNDING · {{rider.memberNo}}</view>
+          <view style="font-size: 26rpx; color: #b8965a; font-weight: 600; margin-top: 4rpx;">FOUNDING · {{rider.memberNo}} · 减碳 {{carbonKg}} kg</view>
         </view>
         <view style="font-size: 44rpx; color: #988f82; padding: 0 10rpx;" bindtap="onCloseProfile">×</view>
       </view>
 
-      <!-- 微信原生一键拉取头像与昵称 -->
       <view style="display: flex; align-items: center; gap: 20rpx; margin: 18rpx 0;">
         <button open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" style="width: 108rpx; height: 108rpx; padding: 0; margin: 0; border-radius: 50%; overflow: hidden; background: #1a1916; border: 2rpx solid #d6bc8b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <image wx:if="{{draft.avatarUrl}}" src="{{draft.avatarUrl}}" mode="aspectFill" style="width: 100%; height: 100%;" />
@@ -230,19 +125,10 @@
         <view style="font-size: 28rpx; color: #b8965a; font-weight: 600;" bindtap="onSnapBike">📷 拍车识别</view>
       </view>
       <input class="field-input" value="{{draft.bike}}" data-field="bike" bindinput="onDraftInput" />
-      <view class="field-label">我的社区身份（互助 / PK）</view>
-      <view class="chip-row" style="margin-top: 8rpx;">
-        <view class="chip {{draft.role === '车友' ? 'active' : ''}}" data-role="车友" bindtap="onRoleTap">车友</view>
-        <view class="chip {{draft.role === '领骑' ? 'active' : ''}}" data-role="领骑" bindtap="onRoleTap">控速领骑</view>
-        <view class="chip {{draft.role === '技师' ? 'active' : ''}}" data-role="技师" bindtap="onRoleTap">救急技师</view>
-        <view class="chip {{draft.role === '摄影师' ? 'active' : ''}}" data-role="摄影师" bindtap="onRoleTap">跟拍摄影</view>
-        <view class="chip {{draft.role === '地陪' ? 'active' : ''}}" data-role="地陪" bindtap="onRoleTap">异地地陪</view>
-      </view>
-      <view class="btn-gold" style="margin-top: 28rpx;" bindtap="onSaveProfile">保存</view>
+      <view class="btn-gold" style="margin-top: 26rpx;" bindtap="onSaveProfile">保存</view>
 
-      <!-- #4 我的徽章墙（永久收藏，不占主屏空间） -->
-      <view style="margin-top: 32rpx; padding-top: 24rpx; border-top: 1rpx solid rgba(28,26,23,0.10);">
-        <view class="row-between" style="margin-bottom: 14rpx;">
+      <view style="margin-top: 28rpx; padding-top: 22rpx; border-top: 1rpx solid rgba(28,26,23,0.10);">
+        <view class="row-between" style="margin-bottom: 12rpx;">
           <view class="t-h2">我的徽章墙</view>
           <view class="t-meta">已点亮 {{badges.length}} 枚</view>
         </view>
@@ -250,7 +136,7 @@
           <view wx:for="{{badges}}" wx:key="name" class="badge-gold" style="margin-bottom: 8rpx;">🏅 {{item.name}}</view>
         </view>
         <view class="t-meta" style="margin-top: 16rpx; color: #b8965a;" bindtap="onInspectVaultChain">已沉淀 {{vaultL2Count}} 条核证真迹 · 验链/导出 ›</view>
-        <view style="font-size: 24rpx; color: #988f82; margin-top: 10rpx;">骑迹开放共建 · {{cityNodeName}}</view>
+        <view style="font-size: 24rpx; color: #988f82; margin-top: 8rpx;">骑迹开放共建 · {{cityNodeName}}</view>
       </view>
     </view>
   </view>

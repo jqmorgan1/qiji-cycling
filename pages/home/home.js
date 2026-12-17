@@ -23,6 +23,7 @@ Page({
     carbonKg: 46.2,
     vaultL2Count: 12,
     kneeCareMode: false,
+    foresightLine: '08:30 江边转东南风 3 级 · 6:30 先北后南省力 18%',
     routeAdvice: '先向北顶风',
     clothAdvice: '长袖 + 马甲',
     showPsi: false,
@@ -165,35 +166,55 @@ Page({
     if (!e.touches || !e.touches[0]) return;
     const dx = e.touches[0].clientX - (this._hStartX || 0);
     const dy = e.touches[0].clientY - (this._hStartY || 0);
+    let hint = '';
+    if (dx > 28) hint = 'right';
+    else if (dx < -28) hint = 'left';
+    else if (dy < -38) hint = 'up';
     this.setData({
       homeSwipeX: Math.round(dx),
-      homeSwipeY: Math.round(dy * 0.25),
+      homeSwipeY: Math.round(dy * 0.45),
       homeSwipeRot: Math.round(Math.max(-15, Math.min(15, dx * 0.08)) * 10) / 10,
-      homeSwipeHint: dx > 28 ? 'right' : dx < -28 ? 'left' : ''
+      homeSwipeHint: hint
     });
   },
 
   onHomeSwipeEnd() {
     const dx = this.data.homeSwipeX || 0;
-    if (dx > 72) this.finishHomeSwipe(true);
-    else if (dx < -72) this.finishHomeSwipe(false);
+    const dy = this.data.homeSwipeY || 0;
+    if (dx > 72) this.finishHomeSwipe('right');
+    else if (dx < -72) this.finishHomeSwipe('left');
+    else if (dy < -42) this.finishHomeSwipe('up');
     else this.setData({ homeSwipeAnim: true, homeSwipeX: 0, homeSwipeY: 0, homeSwipeRot: 0, homeSwipeHint: '', homeSwipeOpacity: 1 });
   },
 
-  onHomeSwipeBtnLeft() { this.finishHomeSwipe(false); },
-  onHomeSwipeBtnRight() { this.finishHomeSwipe(true); },
+  onHomeSwipeBtnLeft() { this.finishHomeSwipe('left'); },
+  onHomeSwipeBtnUp() { this.finishHomeSwipe('up'); },
+  onHomeSwipeBtnRight() { this.finishHomeSwipe('right'); },
 
-  finishHomeSwipe(endorse) {
+  finishHomeSwipe(dir) {
     wx.vibrateShort();
     const cur = this.data.activeFeedItem;
+    const outX = dir === 'right' ? 360 : dir === 'left' ? -360 : 0;
+    const outY = dir === 'up' ? -280 : 12;
+    const outRot = dir === 'right' ? 16 : dir === 'left' ? -16 : 0;
     this.setData({
       homeSwipeAnim: true,
-      homeSwipeX: endorse ? 360 : -360,
-      homeSwipeRot: endorse ? 16 : -16,
+      homeSwipeX: outX,
+      homeSwipeY: outY,
+      homeSwipeRot: outRot,
       homeSwipeOpacity: 0
     });
     setTimeout(() => {
-      if (endorse && cur) this.endorseFeedItem(cur.id);
+      if (dir === 'right' && cur) {
+        this.endorseFeedItem(cur.id);
+      } else if (dir === 'up' && cur) {
+        app.globalData.pendingChatPeer = {
+          name: cur.author,
+          loc: cur.loc,
+          topic: cur.title
+        };
+        wx.switchTab({ url: '/pages/peloton/peloton' });
+      }
       const nextIdx = (this.data.swipeIndex + 1) % Math.max(1, this.data.feedItems.length);
       this.setData({
         swipeIndex: nextIdx,
@@ -220,7 +241,11 @@ Page({
     else if (thermalOffset > 0) clothAdvice = '加防风马甲';
     else if (thermalOffset < 0) clothAdvice = '透气轻长袖';
 
-    this.setData({ kneeCareMode: kneeCare, routeAdvice, clothAdvice }, () => this.recalcPsi());
+    const foresightLine = kneeCare
+      ? '连骑负荷偏高 · 已为你微降 3 PSI，明早 92+ 踏频护膝'
+      : `08:30 江边转${w.dirText || '东南风'} · 6:30 ${routeAdvice}回程省力 18%`;
+
+    this.setData({ kneeCareMode: kneeCare, routeAdvice, clothAdvice, foresightLine }, () => this.recalcPsi());
   },
 
   recalcPsi() {
