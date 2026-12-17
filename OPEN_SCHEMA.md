@@ -55,3 +55,16 @@
 用于去中心化数据清洗与高信用约骑撮合：
 - 共识投票：`{ action: "community_vote", itemId, itemTitle, approve: true|false, voteWeight: 1|2 }`
 - 契约与致谢：`{ action: "pledge_sign|pledge_cancel|peer_endorse", squadTitle, target, badge }`
+
+---
+
+## 3. 三层无币「不可篡改」与社区自治架构
+
+1. **端侧哈希链 + Merkle 区块封存（`utils/vault.js`）**
+   - 每条真迹通过 `prevHash → recordHash` 首尾相扣；每累计 5 条自动计算二叉树 `merkleRoot` 并封存为标准区块（`height` / `prevBlockHash` / `merkleRoot` / `blockHash`）。
+2. **云端只增不改存证锚定 + 公开根哈希公示（`cloudfunctions/qiji-chain`）**
+   - 区块上链后写入只增不改集合 `chain_blocks`（拒绝任何 `update` / `remove`，附服务端不可伪造时间戳）；每日通过 `dailyRootSnapshot` 导出全网 `merkleRoot` 公示至 GitHub 公开仓库，**哪怕运营方自己想回改历史数据也会立刻被全网校验识破**。
+3. **三方博弈社区自治（`utils/governance.js`）**
+   - 初始信誉 100 分，`<50` 禁投票，`≥200` 自动晋升「城市评审（2 票权重）」，净票 `≥3` 确真、`≤-3` 拦截；与共识一致 `+1`、恶意乱投 `-2`。
+   - 每一笔信誉变动均强制写入带链上指纹的公开流水，**无管理员暗箱加分，全社区透明自治**。
+

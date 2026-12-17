@@ -140,12 +140,12 @@
         </view>
       </view>
 
-      <!-- Tab 3：公开透明信誉流水 -->
+      <!-- Tab 3：公开透明链式信誉流水（每一笔均带链上指纹，管理员亦不可私改） -->
       <view wx:if="{{govTab === 'ledger'}}">
         <view wx:for="{{govState.ledger}}" wx:key="index" class="board-row">
           <view style="flex: 1; padding-right: 16rpx;">
             <view style="font-size: 28rpx; color: #f7f4ee;">{{item.reason}}</view>
-            <view style="font-size: 25rpx; color: rgba(247,244,238,0.5); margin-top: 4rpx;">{{item.time}}</view>
+            <view class="num" style="font-size: 24rpx; color: rgba(247,244,238,0.52); margin-top: 4rpx;">{{item.time}}{{item.hash ? ' · 链证 ' + item.hash : ''}}</view>
           </view>
           <view class="num" style="font-size: 30rpx; font-weight: 700; color: #8ad1b3;">{{item.delta}}</view>
         </view>

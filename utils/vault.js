@@ -11,10 +11,11 @@ const cloudUtil = require('./cloud');
 const cityPack = require('../config/city-pack');
 
 const VAULT_KEY = 'qiji_data_vault_v1';
+const BLOCKS_KEY = 'qiji_chain_blocks_v1';
 const MAX_LOCAL_RECORDS = 500;
 const GENESIS_HASH = '0xQIJI000000000000';
 
-/* 零依赖确定性 64-bit 双路 FNV-1a 哈希，用于生成轻量防篡改链式指纹 */
+/* 零依赖确定性 64-bit 双路 FNV-1a 哈希，用于生成轻量防篡改链式指纹与 Merkle 树 */
 function computeHash(str) {
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
@@ -28,6 +29,34 @@ function computeHash(str) {
   const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
   const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
   return '0x' + (p1 + p2).toUpperCase();
+}
+
+/* 标准二叉树 Merkle Root 计算：任意一条真迹改动，根哈希必变 */
+function computeMerkleRoot(hashes) {
+  if (!hashes || !hashes.length) return GENESIS_HASH;
+  let level = hashes.slice();
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = level[i + 1] || left;
+      next.push(computeHash(left + '|' + right));
+    }
+    level = next;
+  }
+  return level[0];
+}
+
+function loadBlocks() {
+  try {
+    const list = wx.getStorageSync(BLOCKS_KEY);
+    if (Array.isArray(list)) return list;
+  } catch (e) {}
+  return [];
+}
+
+function saveBlocks(list) {
+  try { wx.setStorageSync(BLOCKS_KEY, list.slice(0, 100)); } catch (e) {}
 }
 
 function hashPayload(entry) {
@@ -100,7 +129,48 @@ function record(domain, payload, meta) {
 
   // 云开发开启时自动异步上云归集，全网城市节点汇聚至同一开放数据链
   cloudUtil.saveVaultRecord(entry);
+
+  // 每累计 5 条真迹自动打包封存一个 Merkle 区块，并同步锚定至云端只增不改区块表
+  if (entry.seq % 5 === 0) {
+    sealBlock();
+  }
   return entry;
+}
+
+/**
+ * 将当前未封存真迹打包为一个标准 Merkle 区块（支持多节点交叉核验，防单方篡改）
+ */
+function sealBlock() {
+  const list = loadRecords();
+  const blocks = loadBlocks();
+  const lastBlock = blocks[0] || null;
+  const fromSeq = lastBlock ? lastBlock.toSeq + 1 : 1;
+  const batch = list.filter(r => r.seq >= fromSeq);
+  if (!batch.length) return lastBlock;
+
+  const height = lastBlock ? lastBlock.height + 1 : 1;
+  const prevBlockHash = lastBlock ? lastBlock.blockHash : GENESIS_HASH;
+  const merkleRoot = computeMerkleRoot(batch.map(r => r.recordHash));
+  const toSeq = batch[0].seq;
+  const sealedAt = Date.now();
+  const block = {
+    height,
+    cityId: cityPack.cityId || 'shanghai-qiantan',
+    fromSeq,
+    toSeq,
+    recordCount: batch.length,
+    prevBlockHash,
+    merkleRoot,
+    sealedAt,
+    blockHash: computeHash(`${height}|${prevBlockHash}|${merkleRoot}|${sealedAt}`)
+  };
+
+  blocks.unshift(block);
+  saveBlocks(blocks);
+  if (cloudUtil.anchorChainBlock) {
+    cloudUtil.anchorChainBlock(block);
+  }
+  return block;
 }
 
 /**
@@ -164,6 +234,10 @@ function exportJSONL() {
 module.exports = {
   record,
   loadRecords,
+  loadBlocks,
+  sealBlock,
+  computeHash,
+  computeMerkleRoot,
   verifyChainIntegrity,
   getVaultSummary,
   exportJSONL

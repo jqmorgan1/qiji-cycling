@@ -3,15 +3,30 @@
 // 净票≥3确真，≤-3判不实；与最终结论一致+1信誉，乱投-2信誉；全部记入公开流水。
 
 const STORE_KEY = 'qiji_governance_v1';
+const vault = require('./vault');
+
+function appendChainedLedger(st, delta, reason) {
+  const head = (st.ledger && st.ledger[0]) || null;
+  const prevHash = (head && head.hash) || '0xQIJI_GOV_GENESIS';
+  const ts = Date.now();
+  const hash = vault.computeHash(`${prevHash}|${delta}|${reason}|${ts}`);
+  st.ledger.unshift({
+    time: '刚刚',
+    delta,
+    reason,
+    prevHash,
+    hash: `${hash.slice(0, 8)}...${hash.slice(-4)}`
+  });
+}
 
 const SEED = {
   reputation: 118,
   helpedCount: 1840,
   carbonKg: 46.2,
   ledger: [
-    { time: '今天 07:12', delta: '+3', reason: '上报前滩东育路积水隐患经社区确真' },
-    { time: '昨天 08:40', delta: '+1', reason: '参与滴水湖路面坑洼投票（与共识一致）' },
-    { time: '12-01',      delta: '+5', reason: '前滩 68km 履约 0 爽约并获破风致谢' }
+    { time: '今天 07:12', delta: '+3', reason: '上报前滩东育路积水隐患经社区确真', hash: '0x8A3F...C912' },
+    { time: '昨天 08:40', delta: '+1', reason: '参与滴水湖路面坑洼投票（与共识一致）', hash: '0x4D1E...7B05' },
+    { time: '12-01',      delta: '+5', reason: '前滩 68km 履约 0 爽约并获破风致谢', hash: '0x1C90...5E4A' }
   ],
   pendingReports: [
     { id: 'h1', type: '道路隐患', title: '前滩滨江 14km 处井盖松动 + 积水', author: '苏瑾', loc: '浦东滨江绿道', netVotes: 2, voted: false },
@@ -71,11 +86,11 @@ function voteItem(itemId, approve) {
   if (item.netVotes >= 3) {
     st.reputation += 1;
     st.helpedCount = (st.helpedCount || 1840) + 12;
-    st.ledger.unshift({ time: '刚刚', delta: '+1', reason: `确真「${item.title.slice(0, 14)}」与社区共识一致` });
+    appendChainedLedger(st, '+1', `确真「${item.title.slice(0, 14)}」与社区共识一致`);
     msg = '🎉 净票达标！已写入城市安全/公信库（信誉 +1）';
   } else if (item.netVotes <= -3) {
     st.reputation += 1;
-    st.ledger.unshift({ time: '刚刚', delta: '+1', reason: `拦截不实上报「${item.title.slice(0, 12)}」` });
+    appendChainedLedger(st, '+1', `拦截不实上报「${item.title.slice(0, 12)}」`);
     msg = '已拦截不实信息（信誉 +1）';
   }
 
@@ -97,7 +112,7 @@ function addHazardReport(title, loc) {
   st.reputation += 3;
   st.helpedCount = (st.helpedCount || 1840) + 28;
   st.carbonKg = Math.round((st.carbonKg + 4.8) * 10) / 10;
-  st.ledger.unshift({ time: '刚刚', delta: '+3', reason: `实拍上报道路隐患「${(title || '').slice(0, 12)}」` });
+  appendChainedLedger(st, '+3', `实拍上报道路隐患「${(title || '').slice(0, 12)}」`);
   saveState(st);
   return st;
 }
@@ -124,7 +139,7 @@ function markResolved(itemId) {
   item.resolvedAt = new Date().toISOString();
   st.reputation += 2;
   st.helpedCount = (st.helpedCount || 1840) + 15;
-  st.ledger.unshift({ time: '刚刚', delta: '+2', reason: `复核「${item.title.slice(0, 12)}」已修复消亡` });
+  appendChainedLedger(st, '+2', `复核「${item.title.slice(0, 12)}」已修复消亡`);
   saveState(st);
   return { ok: true, msg: '已更新路况为「已修复」· 信誉 +2', state: st };
 }

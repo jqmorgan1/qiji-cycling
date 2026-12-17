@@ -56,6 +56,15 @@ function saveVaultRecord(record) {
   }).then(() => true).catch(() => false);
 }
 
+/* 将封存的 Merkle 区块锚定至云端只增不改存证云函数 qiji-chain */
+function anchorChainBlock(block) {
+  if (!cloudReady) return Promise.resolve(false);
+  return wx.cloud.callFunction({
+    name: 'qiji-chain',
+    data: { action: 'anchorBlock', block }
+  }).then(res => !!(res && res.result && res.result.ok)).catch(() => false);
+}
+
 /* 通过云函数安全调用智谱模型 */
 function callAiCloudFunction(params) {
   if (!cloudReady) return Promise.reject(new Error('cloud not enabled'));
@@ -75,5 +84,6 @@ module.exports = {
   publishCloudRide,
   saveCloudReport,
   saveVaultRecord,
+  anchorChainBlock,
   callAiCloudFunction
 };

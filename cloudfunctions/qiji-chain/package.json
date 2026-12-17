@@ -1,0 +1,9 @@
+{
+  "name": "qiji-chain",
+  "version": "1.0.0",
+  "description": "骑迹 QÍJÌ 无币合规只增不改区块存证云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
