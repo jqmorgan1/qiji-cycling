@@ -5,6 +5,13 @@ const gov = require('../../utils/governance');
 const vault = require('../../utils/vault');
 const cityPack = require('../../config/city-pack');
 
+const SEED_FEED = [
+  { id: 'f1', title: '前滩滨江 06:30 晨雾破风', author: '林骁 · SL8', loc: '前滩滨江', isVideo: true, tall: true, likes: 34, liked: false, hashShort: '0x7A91...3D5F', note: '江边微凉 12°C，先北后南回程顺风 38 巡航极丝滑。', bg: 'linear-gradient(150deg, #2d3e3a 0%, #171613 100%)' },
+  { id: 'f2', title: '滴水湖东岸 104km 轮转', author: '陈默 · 破风领骑', loc: '临港滴水湖', isVideo: false, tall: false, likes: 29, liked: false, hashShort: '0x3F82...C62B', note: '6 人稳态不拉扯，一尺花园落地窗看车喝冰美式。', bg: 'linear-gradient(150deg, #4b3d28 0%, #191714 100%)' },
+  { id: 'f3', title: '东育路 14km 积水已退实拍', author: '苏瑾 · 护路评审', loc: '浦东绿道', isVideo: false, tall: true, likes: 41, liked: false, hashShort: '0x9B4C...1E08', note: '今早路过已彻底干爽，放心放坡过弯！', bg: 'linear-gradient(150deg, #2b453c 0%, #141715 100%)' },
+  { id: 'f4', title: '彩虹桥日出 62km 湖景巡航', author: '阿K · 跟拍', loc: '青浦淀山湖', isVideo: true, tall: false, likes: 26, liked: false, hashShort: '0x5D20...A81C', note: '抓拍到 5 位车友逆光剪影，高清原片已入链。', bg: 'linear-gradient(150deg, #523b32 0%, #181614 100%)' }
+];
+
 Page({
   data: {
     cityName: cityPack.cityName || '上海前滩',
@@ -27,7 +34,19 @@ Page({
     showProfile: false,
     postFeel: '轻盈',
     draft: {},
-    badges: app.globalData.badges || []
+    badges: app.globalData.badges || [],
+    feedView: 'waterfall',
+    feedItems: SEED_FEED,
+    wfLeft: [],
+    wfRight: [],
+    swipeIndex: 0,
+    activeFeedItem: SEED_FEED[0],
+    homeSwipeX: 0,
+    homeSwipeY: 0,
+    homeSwipeRot: 0,
+    homeSwipeOpacity: 1,
+    homeSwipeHint: '',
+    homeSwipeAnim: false
   },
 
   onLoad() {
@@ -56,7 +75,137 @@ Page({
       carbonKg: st.carbonKg || 46.2,
       vaultL2Count: vs.l2Count,
       postFeel: lastFeel
-    }, () => this.applyPersonalFeedbackLoop());
+    }, () => {
+      this.applyPersonalFeedbackLoop();
+      this.refreshHomeFeed();
+    });
+  },
+
+  refreshHomeFeed() {
+    const snaps = (app.globalData.recentSnaps || []).map((s, idx) => ({
+      id: s.id || ('my_' + idx),
+      title: s.title || '现场实拍大片',
+      author: (s.photographer || this.data.rider.name) + ' · 现场直拍',
+      loc: s.loc || this.data.cityName,
+      isVideo: false,
+      tall: idx % 2 === 0,
+      likes: 1,
+      liked: false,
+      imgPath: s.imgPath || '',
+      hashShort: s.hashShort || '0xQIJI...LIVE',
+      note: s.badge || 'L2 现场直拍已上链。',
+      bg: 'linear-gradient(150deg, #3c3424 0%, #161512 100%)'
+    }));
+    const merged = snaps.concat(this.data.feedItems.filter(x => !String(x.id).startsWith('my_') && !snaps.some(s => s.id === x.id)));
+    const wfLeft = [];
+    const wfRight = [];
+    merged.forEach((item, i) => {
+      if (i % 2 === 0) wfLeft.push(item);
+      else wfRight.push(item);
+    });
+    const idx = this.data.swipeIndex % merged.length;
+    this.setData({
+      feedItems: merged,
+      wfLeft,
+      wfRight,
+      activeFeedItem: merged[idx] || merged[0]
+    });
+  },
+
+  onFeedViewTap(e) {
+    this.setData({ feedView: e.currentTarget.dataset.mode });
+  },
+
+  onFeedCardTap(e) {
+    const id = e.currentTarget.dataset.id;
+    const item = this.data.feedItems.find(x => x.id === id);
+    if (!item) return;
+    wx.showModal({
+      title: `${item.isVideo ? '▶ ' : '📷 '}${item.title}`,
+      content: `骑士：${item.author}\n地点：${item.loc}\n链证：${item.hashShort}\n\n「${item.note}」`,
+      confirmText: '🏅 致谢确真',
+      cancelText: '关闭',
+      confirmColor: '#b8965a',
+      success: res => { if (res.confirm) this.endorseFeedItem(id); }
+    });
+  },
+
+  onQuickEndorse(e) {
+    this.endorseFeedItem(e.currentTarget.dataset.id);
+  },
+
+  endorseFeedItem(id) {
+    const items = this.data.feedItems.map(x => {
+      if (x.id === id && !x.liked) {
+        return Object.assign({}, x, { liked: true, likes: x.likes + 1 });
+      }
+      return x;
+    });
+    const target = items.find(x => x.id === id);
+    if (target) {
+      vault.record('trust_consensus', {
+        action: 'feed_endorse',
+        title: target.title,
+        author: target.author,
+        loc: target.loc
+      }, { trustLevel: 'L2_LIVE_VERIFIED' });
+    }
+    this.setData({ feedItems: items, vaultL2Count: vault.getVaultSummary().l2Count }, () => this.refreshHomeFeed());
+    wx.showToast({ title: '已致谢确真 · 写入公开链', icon: 'none' });
+  },
+
+  onHomeSwipeStart(e) {
+    if (!e.touches || !e.touches[0]) return;
+    this._hStartX = e.touches[0].clientX;
+    this._hStartY = e.touches[0].clientY;
+    this.setData({ homeSwipeAnim: false });
+  },
+
+  onHomeSwipeMove(e) {
+    if (!e.touches || !e.touches[0]) return;
+    const dx = e.touches[0].clientX - (this._hStartX || 0);
+    const dy = e.touches[0].clientY - (this._hStartY || 0);
+    this.setData({
+      homeSwipeX: Math.round(dx),
+      homeSwipeY: Math.round(dy * 0.25),
+      homeSwipeRot: Math.round(Math.max(-15, Math.min(15, dx * 0.08)) * 10) / 10,
+      homeSwipeHint: dx > 28 ? 'right' : dx < -28 ? 'left' : ''
+    });
+  },
+
+  onHomeSwipeEnd() {
+    const dx = this.data.homeSwipeX || 0;
+    if (dx > 72) this.finishHomeSwipe(true);
+    else if (dx < -72) this.finishHomeSwipe(false);
+    else this.setData({ homeSwipeAnim: true, homeSwipeX: 0, homeSwipeY: 0, homeSwipeRot: 0, homeSwipeHint: '', homeSwipeOpacity: 1 });
+  },
+
+  onHomeSwipeBtnLeft() { this.finishHomeSwipe(false); },
+  onHomeSwipeBtnRight() { this.finishHomeSwipe(true); },
+
+  finishHomeSwipe(endorse) {
+    wx.vibrateShort();
+    const cur = this.data.activeFeedItem;
+    this.setData({
+      homeSwipeAnim: true,
+      homeSwipeX: endorse ? 360 : -360,
+      homeSwipeRot: endorse ? 16 : -16,
+      homeSwipeOpacity: 0
+    });
+    setTimeout(() => {
+      if (endorse && cur) this.endorseFeedItem(cur.id);
+      const nextIdx = (this.data.swipeIndex + 1) % Math.max(1, this.data.feedItems.length);
+      this.setData({
+        swipeIndex: nextIdx,
+        activeFeedItem: this.data.feedItems[nextIdx],
+        homeSwipeAnim: false,
+        homeSwipeX: 0,
+        homeSwipeY: 0,
+        homeSwipeRot: 0,
+        homeSwipeHint: '',
+        homeSwipeOpacity: 1
+      });
+    }, 220);
   },
 
   /* 数据飞轮反向喂养：根据近期膝盖体感与穿衣热偏置，静默微调胎压/路线/穿衣 */

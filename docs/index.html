@@ -205,14 +205,29 @@
           </div>
         </div>
 
-        <!-- 资产 3：万元爱车的「链上数字出身证」（0 摔车 + 车店核销记录 + 二手溢价） -->
+        <!-- 资产 3：万元爱车的「链上数字出身证」 -->
         <div id="btn-care-bar" class="card !py-3.5 !px-5 cursor-pointer flex items-center justify-between">
           <div>
             <div class="text-[15.5px] font-semibold">🛡 Tarmac SL8 · 数字出身证</div>
-            <div class="text-[13.5px] text-[#686156] mt-0.5">0 摔车 · 2,340 km · 认证溢价 +¥6,500</div>
+            <div class="text-[13.5px] text-[#686156] mt-0.5">0 摔车 · 2,340 km · 链校验完整 ✓</div>
           </div>
           <span class="text-[15px] text-[#b8965a] font-semibold shrink-0">查看 →</span>
         </div>
+
+        <!-- 板块 4：同城骑迹实拍流（双列瀑布流 + Tinder 左右划，直接放首页更好刷） -->
+        <div class="flex items-center justify-between mt-5 mb-3">
+          <div>
+            <div class="serif text-[21px] font-semibold leading-tight">上海前滩 · 骑迹流</div>
+            <div class="text-[13px] text-[#988f82] mt-0.5">实拍照片与视频 · 右滑致谢 / 确真</div>
+          </div>
+          <div class="flex gap-1 bg-[#1c1a17]/6 p-1 rounded-full">
+            <button id="tab-wf" class="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#1a1916] text-[#d6bc8b] cursor-pointer">瀑布流</button>
+            <button id="tab-sw" class="px-3 py-1 rounded-full text-[13px] font-semibold text-[#686156] cursor-pointer">划卡片</button>
+          </div>
+        </div>
+
+        <div id="home-waterfall" class="grid grid-cols-2 gap-3 mb-4"></div>
+        <div id="home-swipe-wrap" class="hidden mb-4"></div>
       </section>
 
       <!-- ==================== TAB 2: 约骑（彻底干掉BBS：意图成团 + 履约安全契约 + 6人微局） ==================== -->
@@ -276,23 +291,17 @@
           </div>
         </div>
 
-        <!-- 4. 极简 2 大核心入口（聚焦城市公信榜与车队大片） -->
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <button id="btn-helppk" class="card-dark !m-0 !py-3.5 !px-4 text-left cursor-pointer flex items-center justify-between">
+        <!-- 4. 极简公信入口（实拍大片瀑布流已移至「今日」首页） -->
+        <div class="mb-4">
+          <button id="btn-helppk" class="card-dark w-full !m-0 !py-3.5 !px-4 text-left cursor-pointer flex items-center justify-between">
             <div>
-              <div class="text-[15.5px] font-semibold text-[#d6bc8b]">⚖️ 城市公信榜</div>
-              <div class="text-[13px] text-[#f7f4ee]/65 mt-0.5">1 秒确真 · 涨信誉</div>
+              <div class="text-[15.5px] font-semibold text-[#d6bc8b]">⚖️ 城市公信榜 · 公开链式流水</div>
+              <div class="text-[13px] text-[#f7f4ee]/65 mt-0.5">左滑存疑 / 右滑确真 · 涨信誉</div>
             </div>
             <span class="text-[#d6bc8b] text-lg">›</span>
           </button>
-          <button id="btn-album" class="card !m-0 !py-3.5 !px-4 text-left cursor-pointer border border-[#1c1a17]/10 flex items-center justify-between">
-            <div>
-              <div class="text-[15.5px] font-semibold text-[#1c1a17]">📸 车队大片</div>
-              <div class="text-[13px] text-[#988f82] mt-0.5">本场精选 9 张</div>
-            </div>
-            <span class="text-[#b8965a] text-lg">›</span>
-          </button>
         </div>
+        <button id="btn-album" style="display:none;"></button>
         <button id="btn-swap" style="display:none;"></button>
         <button id="btn-travel" style="display:none;"></button>
         <div id="peloton-list" style="display:none;"></div>
@@ -853,6 +862,135 @@
 
     document.getElementById('modal-close').addEventListener('click', closeModal);
     document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+
+    /* 首页「骑迹流」：双列错落瀑布流 + Tinder 左右跟手划大片 */
+    const HOME_FEED = [
+      { id: 'f1', title: '前滩滨江 06:30 晨雾破风', author: '林骁 · SL8', loc: '前滩滨江', isVideo: true, tall: true, likes: 34, liked: false, hash: '0x7A91...3D5F', note: '江边微凉 12°C，先北后南回程顺风 38 巡航极丝滑。', bg: 'linear-gradient(150deg,#2d3e3a,#171613)' },
+      { id: 'f2', title: '滴水湖东岸 104km 轮转', author: '陈默 · 领骑', loc: '临港滴水湖', isVideo: false, tall: false, likes: 29, liked: false, hash: '0x3F82...C62B', note: '6 人稳态不拉扯，一尺花园落地窗看车喝冰美式。', bg: 'linear-gradient(150deg,#4b3d28,#191714)' },
+      { id: 'f3', title: '东育路 14km 积水已退实拍', author: '苏瑾 · 评审', loc: '浦东绿道', isVideo: false, tall: true, likes: 41, liked: false, hash: '0x9B4C...1E08', note: '今早路过已彻底干爽，放心放坡过弯！', bg: 'linear-gradient(150deg,#2b453c,#141715)' },
+      { id: 'f4', title: '彩虹桥日出 62km 湖景巡航', author: '阿K · 跟拍', loc: '青浦淀山湖', isVideo: true, tall: false, likes: 26, liked: false, hash: '0x5D20...A81C', note: '抓拍到 5 位车友逆光剪影，高清原片已入链。', bg: 'linear-gradient(150deg,#523b32,#181614)' }
+    ];
+    let homeFeedIdx = 0;
+
+    function renderHomeWaterfall() {
+      const box = document.getElementById('home-waterfall');
+      if (!box) return;
+      const left = HOME_FEED.filter((_, i) => i % 2 === 0);
+      const right = HOME_FEED.filter((_, i) => i % 2 === 1);
+      const colHtml = arr => `<div class="flex flex-col gap-3">${arr.map(item => `
+        <div class="rounded-2xl overflow-hidden bg-[#fdfbf7] border border-[#1c1a17]/10 cursor-pointer wf-item" data-id="${item.id}">
+          <div class="p-2.5 flex flex-col justify-between" style="height:${item.tall ? '148px' : '112px'}; background:${item.bg};">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] text-[#f7f4ee] bg-black/55 px-2 py-0.5 rounded-full">${item.isVideo ? '▶ 视频' : '📷 实拍'}</span>
+              <span class="text-[11px] text-[#8ad1b3] bg-black/55 px-1.5 py-0.5 rounded-full">L2</span>
+            </div>
+            <span class="text-[11.5px] text-[#e6cfa1] bg-black/50 px-2 py-0.5 rounded-lg self-start">📍 ${item.loc}</span>
+          </div>
+          <div class="p-2.5">
+            <div class="text-[14px] font-semibold leading-snug text-[#1c1a17]">${item.title}</div>
+            <div class="flex justify-between items-center mt-2">
+              <span class="text-[12px] text-[#686156]">${item.author}</span>
+              <button class="text-[12.5px] font-semibold ${item.liked ? 'text-[#2f6b53]' : 'text-[#b8965a]'} wf-like" data-id="${item.id}">🏅 ${item.likes}</button>
+            </div>
+          </div>
+        </div>`).join('')}</div>`;
+      box.innerHTML = colHtml(left) + colHtml(right);
+      box.querySelectorAll('.wf-like').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        const it = HOME_FEED.find(x => x.id === b.dataset.id);
+        if (it && !it.liked) { it.liked = true; it.likes += 1; renderHomeWaterfall(); toast('已致谢确真 · 写入公开链'); }
+      }));
+      box.querySelectorAll('.wf-item').forEach(el => el.addEventListener('click', () => {
+        const it = HOME_FEED.find(x => x.id === el.dataset.id);
+        if (!it) return;
+        openModal(`${it.isVideo ? '▶ ' : '📷 '}${it.title}`, `
+          <div class="rounded-2xl p-4 text-[#f7f4ee] mb-3" style="background:${it.bg}; min-height:130px;">
+            <div class="text-[12.5px] text-[#8ad1b3] num">链证 ${it.hash} · 📍 ${it.loc}</div>
+            <div class="text-[15.5px] mt-3 leading-relaxed">「${it.note}」</div>
+          </div>
+          <button id="ok-wf-endorse" class="btn-gold w-full">🏅 致谢 ${it.author}</button>`);
+        document.getElementById('ok-wf-endorse').addEventListener('click', () => {
+          if (!it.liked) { it.liked = true; it.likes += 1; renderHomeWaterfall(); }
+          closeModal(); toast('已致谢确真 · 写入公开链');
+        });
+      }));
+    }
+
+    function renderHomeSwipe() {
+      const wrap = document.getElementById('home-swipe-wrap');
+      if (!wrap) return;
+      const it = HOME_FEED[homeFeedIdx % HOME_FEED.length];
+      wrap.innerHTML = `
+        <div class="relative mb-3" style="min-height:255px; touch-action:none;">
+          <div class="absolute inset-x-3 top-2 bottom-[-6px] rounded-2xl bg-[#181714]/55 border border-[#d6bc8b]/20"></div>
+          <div id="h-swipe-card" class="relative z-10 rounded-2xl overflow-hidden bg-[#181714] text-[#f7f4ee] border border-[#d6bc8b]/40 select-none cursor-grab">
+            <span id="hs-r" class="hidden absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-lg border-2 border-[#8ad1b3] text-[#8ad1b3] text-[13px] font-bold -rotate-12 bg-black/60">🏅 致谢确真</span>
+            <span id="hs-l" class="hidden absolute top-3 right-3 z-20 px-2.5 py-0.5 rounded-lg border-2 border-[#d6bc8b] text-[#e6cfa1] text-[13px] font-bold rotate-12 bg-black/60">下一张 →</span>
+            <div class="p-3.5 flex flex-col justify-between" style="height:145px; background:${it.bg};">
+              <div class="flex justify-between">
+                <span class="text-[12px] bg-black/55 px-2.5 py-0.5 rounded-full">${it.isVideo ? '▶ 实拍视频' : '📷 现场大片'}</span>
+                <span class="num text-[12px] text-[#8ad1b3] bg-black/55 px-2.5 py-0.5 rounded-full">${it.hash}</span>
+              </div>
+              <span class="text-[12.5px] text-[#e6cfa1] bg-black/55 px-2.5 py-0.5 rounded-lg self-start">📍 ${it.loc} · ${it.author}</span>
+            </div>
+            <div class="p-4">
+              <div class="serif text-[18px] font-semibold">${it.title}</div>
+              <div class="text-[13.5px] text-white/70 mt-1">${it.note}</div>
+              <div class="text-[12px] text-[#d6bc8b]/75 text-center mt-3 pt-2 border-t border-white/10">👈 左滑看下一张 · 👉 右滑致谢并核证</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="hs-btn-l" class="btn-outline !py-2">下一张</button>
+          <button id="hs-btn-r" class="btn-gold !py-2">🏅 致谢确真</button>
+        </div>`;
+      const card = document.getElementById('h-swipe-card');
+      const sr = document.getElementById('hs-r'), sl = document.getElementById('hs-l');
+      const fly = ok => {
+        card.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+        card.style.transform = `translate3d(${ok ? 320 : -320}px,12px,0) rotate(${ok ? 15 : -15}deg)`;
+        card.style.opacity = '0';
+        setTimeout(() => {
+          if (ok && !it.liked) { it.liked = true; it.likes += 1; renderHomeWaterfall(); toast('🏅 右滑致谢确真 · 写入公开链'); }
+          homeFeedIdx = (homeFeedIdx + 1) % HOME_FEED.length;
+          renderHomeSwipe();
+        }, 200);
+      };
+      document.getElementById('hs-btn-r').addEventListener('click', () => fly(true));
+      document.getElementById('hs-btn-l').addEventListener('click', () => fly(false));
+      let sx = 0, cx = 0, drag = false;
+      card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); drag = true; sx = e.clientX; cx = 0; card.style.transition = 'none'; });
+      card.addEventListener('pointermove', e => {
+        if (!drag) return;
+        cx = e.clientX - sx;
+        card.style.transform = `translate3d(${cx}px,0,0) rotate(${Math.max(-15, Math.min(15, cx * 0.08))}deg)`;
+        sr.classList.toggle('hidden', cx <= 26); sl.classList.toggle('hidden', cx >= -26);
+      });
+      const end = () => {
+        if (!drag) return;
+        drag = false;
+        if (cx > 72) fly(true);
+        else if (cx < -72) fly(false);
+        else { card.style.transition = 'transform 0.2s ease'; card.style.transform = 'translate3d(0,0,0)'; sr.classList.add('hidden'); sl.classList.add('hidden'); }
+      };
+      card.addEventListener('pointerup', end);
+      card.addEventListener('pointercancel', end);
+    }
+
+    document.getElementById('tab-wf').addEventListener('click', () => {
+      document.getElementById('tab-wf').className = 'px-3 py-1 rounded-full text-[13px] font-semibold bg-[#1a1916] text-[#d6bc8b] cursor-pointer';
+      document.getElementById('tab-sw').className = 'px-3 py-1 rounded-full text-[13px] font-semibold text-[#686156] cursor-pointer';
+      document.getElementById('home-waterfall').classList.remove('hidden');
+      document.getElementById('home-swipe-wrap').classList.add('hidden');
+    });
+    document.getElementById('tab-sw').addEventListener('click', () => {
+      document.getElementById('tab-sw').className = 'px-3 py-1 rounded-full text-[13px] font-semibold bg-[#1a1916] text-[#d6bc8b] cursor-pointer';
+      document.getElementById('tab-wf').className = 'px-3 py-1 rounded-full text-[13px] font-semibold text-[#686156] cursor-pointer';
+      document.getElementById('home-waterfall').classList.add('hidden');
+      document.getElementById('home-swipe-wrap').classList.remove('hidden');
+      renderHomeSwipe();
+    });
+    renderHomeWaterfall();
 
     renderRoute('qiantan'); renderPeloton();
   })();

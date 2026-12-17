@@ -92,13 +92,104 @@
   </view>
 
   <!-- 资产 3：万元爱车链上数字出身证 -->
-  <view class="card" style="padding: 26rpx 28rpx;" bindtap="onOpenCare">
+  <view class="card" style="padding: 24rpx 28rpx;" bindtap="onOpenCare">
     <view class="row-between">
       <view>
         <view class="t-h2">🛡 {{rider.bike}} · 数字出身证</view>
-        <view class="t-meta" style="margin-top: 4rpx;">0 摔车 · 2,340 km · 认证溢价 +¥6,500</view>
+        <view class="t-meta" style="margin-top: 4rpx;">0 摔车 · 2,340 km · 链校验完整 ✓</view>
       </view>
       <view style="font-size: 29rpx; color: #b8965a; font-weight: 600;">查看 →</view>
+    </view>
+  </view>
+
+  <!-- 板块 4：同城骑迹实拍流（支持 Tinder 左右划 + 双列瀑布流，从约骑移至首页更好刷） -->
+  <view class="row-between" style="margin: 28rpx 0 18rpx;">
+    <view>
+      <view class="serif" style="font-size: 40rpx; font-weight: 600;">{{cityName}} · 骑迹流</view>
+      <view class="t-meta" style="margin-top: 2rpx;">实拍照片与视频 · 右滑致谢 / 确真</view>
+    </view>
+    <view class="feed-switch">
+      <view class="feed-tab {{feedView === 'waterfall' ? 'active' : ''}}" data-mode="waterfall" bindtap="onFeedViewTap">瀑布流</view>
+      <view class="feed-tab {{feedView === 'swipe' ? 'active' : ''}}" data-mode="swipe" bindtap="onFeedViewTap">划卡片</view>
+    </view>
+  </view>
+
+  <!-- 视图 A：双列错落瀑布流（高颜值大片 + 视频角标 + 一键致谢） -->
+  <view wx:if="{{feedView === 'waterfall'}}" class="waterfall" style="margin-bottom: 24rpx;">
+    <view class="wf-col">
+      <view wx:for="{{wfLeft}}" wx:key="id" class="wf-card" data-id="{{item.id}}" bindtap="onFeedCardTap">
+        <view class="wf-media" style="height: {{item.tall ? '300rpx' : '220rpx'}}; background: {{item.bg}};">
+          <image wx:if="{{item.imgPath}}" src="{{item.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
+          <view style="position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;">
+            <view style="font-size: 23rpx; color: #f7f4ee; background: rgba(20,19,16,0.62); padding: 4rpx 14rpx; border-radius: 999rpx;">{{item.isVideo ? '▶ 视频' : '📷 实拍'}}</view>
+            <view style="font-size: 23rpx; color: #8ad1b3; background: rgba(20,19,16,0.62); padding: 4rpx 12rpx; border-radius: 999rpx;">L2</view>
+          </view>
+          <view style="position: relative; z-index: 2; font-size: 24rpx; color: #e6cfa1; background: rgba(20,19,16,0.58); padding: 6rpx 14rpx; border-radius: 12rpx; align-self: flex-start;">📍 {{item.loc}}</view>
+        </view>
+        <view style="padding: 18rpx 18rpx 20rpx;">
+          <view style="font-size: 28rpx; font-weight: 600; color: #1c1a17; line-height: 1.4;">{{item.title}}</view>
+          <view class="row-between" style="margin-top: 12rpx;">
+            <view style="font-size: 24rpx; color: #686156;">{{item.author}}</view>
+            <view style="font-size: 25rpx; color: {{item.liked ? '#2f6b53' : '#b8965a'}}; font-weight: 600;" data-id="{{item.id}}" catchtap="onQuickEndorse">🏅 {{item.likes}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="wf-col">
+      <view wx:for="{{wfRight}}" wx:key="id" class="wf-card" data-id="{{item.id}}" bindtap="onFeedCardTap">
+        <view class="wf-media" style="height: {{item.tall ? '300rpx' : '220rpx'}}; background: {{item.bg}};">
+          <image wx:if="{{item.imgPath}}" src="{{item.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
+          <view style="position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;">
+            <view style="font-size: 23rpx; color: #f7f4ee; background: rgba(20,19,16,0.62); padding: 4rpx 14rpx; border-radius: 999rpx;">{{item.isVideo ? '▶ 视频' : '📷 实拍'}}</view>
+            <view style="font-size: 23rpx; color: #8ad1b3; background: rgba(20,19,16,0.62); padding: 4rpx 12rpx; border-radius: 999rpx;">L2</view>
+          </view>
+          <view style="position: relative; z-index: 2; font-size: 24rpx; color: #e6cfa1; background: rgba(20,19,16,0.58); padding: 6rpx 14rpx; border-radius: 12rpx; align-self: flex-start;">📍 {{item.loc}}</view>
+        </view>
+        <view style="padding: 18rpx 18rpx 20rpx;">
+          <view style="font-size: 28rpx; font-weight: 600; color: #1c1a17; line-height: 1.4;">{{item.title}}</view>
+          <view class="row-between" style="margin-top: 12rpx;">
+            <view style="font-size: 24rpx; color: #686156;">{{item.author}}</view>
+            <view style="font-size: 25rpx; color: {{item.liked ? '#2f6b53' : '#b8965a'}}; font-weight: 600;" data-id="{{item.id}}" catchtap="onQuickEndorse">🏅 {{item.likes}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 视图 B：Tinder 式左右跟手划大片（右滑致谢/确真 · 左滑下一张） -->
+  <view wx:else style="margin-bottom: 24rpx;">
+    <view wx:if="{{activeFeedItem}}">
+      <view class="home-deck">
+        <view class="home-deck-ghost"></view>
+        <view
+          class="home-swipe-card {{homeSwipeAnim ? 'animating' : ''}}"
+          style="transform: translate3d({{homeSwipeX}}px, {{homeSwipeY}}px, 0) rotate({{homeSwipeRot}}deg); opacity: {{homeSwipeOpacity}};"
+          bindtouchstart="onHomeSwipeStart"
+          catchtouchmove="onHomeSwipeMove"
+          bindtouchend="onHomeSwipeEnd"
+        >
+          <view wx:if="{{homeSwipeHint === 'right'}}" class="feed-stamp feed-stamp-r">🏅 致谢确真</view>
+          <view wx:if="{{homeSwipeHint === 'left'}}" class="feed-stamp feed-stamp-l">下一张 →</view>
+          <view class="feed-cover" style="background: {{activeFeedItem.bg}};">
+            <image wx:if="{{activeFeedItem.imgPath}}" src="{{activeFeedItem.imgPath}}" mode="aspectFill" style="position: absolute; inset: 0; width: 100%; height: 100%;" />
+            <view style="position: relative; z-index: 2; display: flex; justify-content: space-between;">
+              <view style="font-size: 25rpx; color: #f7f4ee; background: rgba(20,19,16,0.65); padding: 6rpx 16rpx; border-radius: 999rpx;">{{activeFeedItem.isVideo ? '▶ 实拍视频' : '📷 现场大片'}}</view>
+              <view class="num" style="font-size: 24rpx; color: #8ad1b3; background: rgba(20,19,16,0.65); padding: 6rpx 16rpx; border-radius: 999rpx;">{{activeFeedItem.hashShort}}</view>
+            </view>
+            <view style="position: relative; z-index: 2; font-size: 26rpx; color: #e6cfa1; background: rgba(20,19,16,0.62); padding: 6rpx 16rpx; border-radius: 12rpx; align-self: flex-start;">📍 {{activeFeedItem.loc}} · {{activeFeedItem.author}}</view>
+          </view>
+          <view style="padding: 24rpx 26rpx 26rpx;">
+            <view class="serif" style="font-size: 36rpx; font-weight: 600;">{{activeFeedItem.title}}</view>
+            <view style="font-size: 27rpx; color: rgba(247,244,238,0.72); margin-top: 8rpx;">{{activeFeedItem.note}}</view>
+            <view style="font-size: 25rpx; color: rgba(214,188,139,0.75); text-align: center; margin-top: 20rpx; padding-top: 14rpx; border-top: 1rpx solid rgba(247,244,238,0.10);">👈 左滑看下一张 · 👉 右滑致谢并核证</view>
+          </view>
+        </view>
+      </view>
+      <view class="grid-2">
+        <view class="btn-outline" style="text-align: center;" bindtap="onHomeSwipeBtnLeft">下一张</view>
+        <view class="btn-gold" bindtap="onHomeSwipeBtnRight">🏅 致谢确真</view>
+      </view>
     </view>
   </view>
 

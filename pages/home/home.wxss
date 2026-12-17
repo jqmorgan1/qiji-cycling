@@ -99,3 +99,125 @@
   font-size: 28rpx;
   color: #1c1a17;
 }
+
+/* 首页实拍瀑布流 + Tinder 滑动卡 */
+.feed-switch {
+  display: flex;
+  gap: 8rpx;
+  background: rgba(28, 26, 23, 0.06);
+  padding: 6rpx;
+  border-radius: 999rpx;
+}
+
+.feed-tab {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #686156;
+}
+
+.feed-tab.active {
+  background: #1a1916;
+  color: #d6bc8b;
+}
+
+.home-deck {
+  position: relative;
+  min-height: 440rpx;
+  margin-bottom: 18rpx;
+}
+
+.home-deck-ghost {
+  position: absolute;
+  top: 14rpx;
+  left: 16rpx;
+  right: 16rpx;
+  bottom: -10rpx;
+  border-radius: 28rpx;
+  background: #23211d;
+  border: 1rpx solid rgba(214, 188, 139, 0.16);
+  z-index: 1;
+}
+
+.home-swipe-card {
+  position: relative;
+  z-index: 2;
+  border-radius: 28rpx;
+  overflow: hidden;
+  background: #181714;
+  color: #f7f4ee;
+  border: 1rpx solid rgba(214, 188, 139, 0.35);
+  will-change: transform, opacity;
+}
+
+.home-swipe-card.animating {
+  transition: transform 0.24s ease-out, opacity 0.24s ease-out;
+}
+
+.feed-cover {
+  position: relative;
+  width: 100%;
+  height: 290rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.feed-stamp {
+  position: absolute;
+  top: 26rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  z-index: 5;
+}
+
+.feed-stamp-r {
+  left: 24rpx;
+  border: 3rpx solid #8ad1b3;
+  color: #8ad1b3;
+  background: rgba(24, 42, 35, 0.72);
+  transform: rotate(-10deg);
+}
+
+.feed-stamp-l {
+  right: 24rpx;
+  border: 3rpx solid #d6bc8b;
+  color: #e6cfa1;
+  background: rgba(34, 30, 24, 0.72);
+  transform: rotate(10deg);
+}
+
+.waterfall {
+  display: flex;
+  gap: 16rpx;
+  align-items: flex-start;
+}
+
+.wf-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.wf-card {
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: #fdfbf7;
+  border: 1rpx solid rgba(28, 26, 23, 0.08);
+}
+
+.wf-media {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
