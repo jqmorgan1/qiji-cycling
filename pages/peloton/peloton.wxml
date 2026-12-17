@@ -95,22 +95,40 @@
         <view class="gov-tab {{govTab === 'ledger' ? 'active' : ''}}" data-tab="ledger" bindtap="onGovTabTap">公开流水</view>
       </view>
 
-      <!-- Tab 1：1 秒连刷确真 + 隐患已修复复核（RLHF 共识加速器） -->
+      <!-- Tab 1：Tinder 式左滑存疑 / 右滑确真 / 上滑已修复（RLHF 共识加速器） -->
       <view wx:if="{{govTab === 'vote'}}">
-        <view wx:if="{{activeVoteItem}}" class="vote-card">
-          <view class="row-between" style="margin-bottom: 14rpx;">
-            <view class="badge-gold" style="background: rgba(214,188,139,0.18); color: #e6cfa1;">{{activeVoteItem.type}} · {{activeVoteItem.loc}}</view>
-            <view class="num" style="font-size: 27rpx; color: #8ad1b3;">净票 {{activeVoteItem.netVotes}} / 3</view>
-          </view>
-          <view style="font-size: 34rpx; font-weight: 600; line-height: 1.45; color: #f7f4ee; margin: 14rpx 0 10rpx;">{{activeVoteItem.title}}</view>
-          <view style="font-size: 27rpx; color: rgba(247,244,238,0.62); margin-bottom: 28rpx;">上报骑士：{{activeVoteItem.author}} · 现场直拍核证</view>
+        <view wx:if="{{activeVoteItem}}">
+          <view class="swipe-deck">
+            <view wx:if="{{pendingCount > 1}}" class="swipe-ghost"></view>
+            <view
+              class="swipe-card {{swipeAnimating ? 'animating' : ''}}"
+              style="transform: translate3d({{swipeX}}px, {{swipeY}}px, 0) rotate({{swipeRot}}deg); opacity: {{swipeOpacity}};"
+              bindtouchstart="onSwipeStart"
+              catchtouchmove="onSwipeMove"
+              bindtouchend="onSwipeEnd"
+            >
+              <view wx:if="{{swipeHint === 'right'}}" class="swipe-stamp stamp-right">✓ 确真</view>
+              <view wx:if="{{swipeHint === 'left'}}" class="swipe-stamp stamp-left">✕ 存疑</view>
+              <view wx:if="{{swipeHint === 'up'}}" class="swipe-stamp stamp-up">✓ 已修复 +2</view>
 
-          <view class="grid-2" style="margin-bottom: 16rpx;">
-            <view class="btn-gold" data-approve="1" bindtap="onCastVote">✓ 我路过，确真</view>
-            <view class="btn-dark-ghost" data-approve="0" bindtap="onCastVote">✕ 存疑</view>
+              <view class="row-between" style="margin-bottom: 14rpx;">
+                <view class="badge-gold" style="background: rgba(214,188,139,0.18); color: #e6cfa1;">{{activeVoteItem.type}} · {{activeVoteItem.loc}}</view>
+                <view class="num" style="font-size: 27rpx; color: #8ad1b3;">净票 {{activeVoteItem.netVotes}} / 3</view>
+              </view>
+              <view style="font-size: 36rpx; font-weight: 600; line-height: 1.45; color: #f7f4ee; margin: 18rpx 0 12rpx;">{{activeVoteItem.title}}</view>
+              <view style="font-size: 27rpx; color: rgba(247,244,238,0.62); margin-bottom: 24rpx;">上报骑士：{{activeVoteItem.author}} · 现场直拍核证</view>
+              <view style="font-size: 25rpx; color: rgba(214,188,139,0.72); text-align: center; padding-top: 14rpx; border-top: 1rpx solid rgba(247,244,238,0.08);">
+                👈 左滑存疑 · 👉 右滑确真{{activeVoteItem.type === '道路隐患' ? ' · 👆 上滑已修复' : ''}}
+              </view>
+            </view>
           </view>
-          <view wx:if="{{activeVoteItem.type === '道路隐患'}}" style="text-align: center; padding: 16rpx; border-radius: 18rpx; background: rgba(138,209,179,0.14); color: #8ad1b3; font-size: 28rpx; font-weight: 600;" bindtap="onMarkHazardResolved">
-            ✓ 路已修好 / 积水已退（标记已修复 +2 分）
+
+          <view class="grid-2" style="margin-bottom: 14rpx;">
+            <view class="btn-dark-ghost" data-approve="0" bindtap="onCastVote">✕ 存疑</view>
+            <view class="btn-gold" data-approve="1" bindtap="onCastVote">✓ 我路过，确真</view>
+          </view>
+          <view wx:if="{{activeVoteItem.type === '道路隐患'}}" style="text-align: center; padding: 14rpx; border-radius: 18rpx; background: rgba(138,209,179,0.14); color: #8ad1b3; font-size: 27rpx; font-weight: 600;" bindtap="onMarkHazardResolved">
+            ✓ 路已修好 / 积水已退（+2 分）
           </view>
         </view>
         <view wx:else class="vote-card" style="text-align: center; padding: 48rpx 28rpx;">

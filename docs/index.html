@@ -611,25 +611,32 @@
     };
 
     function openGovModal() {
-      const pendingHtml = GOV.pending.map(p => `
-        <div class="bg-[#f6f3ec] p-3.5 rounded-xl mb-2">
-          <div class="flex justify-between items-start gap-2">
-            <strong class="text-[15px]">${p.title}</strong>
-            <span class="num text-[13px] font-bold text-[#b8965a] shrink-0">净票 ${p.votes}/3</span>
-          </div>
-          <div class="flex justify-between items-center mt-2">
-            <span class="text-[13px] text-[#686156]">📍 ${p.loc}</span>
-            ${p.voted
-              ? '<span class="text-[13px] text-[#3d6b59] font-semibold">已确真 ✓</span>'
-              : `<div class="flex gap-1.5">
-                  <button class="btn-obsidian !py-1 !px-3 !text-[13px] gov-vote" data-id="${p.id}" data-ok="1">确真 +1</button>
-                  <button class="btn-outline !py-1 !px-3 !text-[13px] gov-vote" data-id="${p.id}" data-ok="0">存疑</button>
-                </div>`}
+      const active = GOV.pending.find(p => !p.voted);
+      const remain = GOV.pending.filter(p => !p.voted).length;
+      const cardHtml = active ? `
+        <div class="relative mb-3" style="min-height: 178px; touch-action: none;">
+          ${remain > 1 ? '<div class="absolute inset-x-3 top-2 bottom-[-6px] rounded-2xl bg-[#181714]/55 border border-[#d6bc8b]/20"></div>' : ''}
+          <div id="gov-swipe-card" class="relative z-10 bg-gradient-to-br from-[#23211d] to-[#161512] text-[#f7f4ee] p-4 rounded-2xl border border-[#d6bc8b]/40 select-none cursor-grab" style="transition: transform 0.22s ease, opacity 0.22s ease;">
+            <span id="stamp-r" class="hidden absolute top-3 left-3 px-2.5 py-0.5 rounded-lg border-2 border-[#8ad1b3] text-[#8ad1b3] text-[13px] font-bold -rotate-12 bg-[#3d6b59]/30">✓ 确真</span>
+            <span id="stamp-l" class="hidden absolute top-3 right-3 px-2.5 py-0.5 rounded-lg border-2 border-[#f0a1a1] text-[#f0a1a1] text-[13px] font-bold rotate-12 bg-[#b85a5a]/30">✕ 存疑</span>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-[12.5px] text-[#e6cfa1] bg-[#d6bc8b]/18 px-2.5 py-0.5 rounded-full">📍 ${active.loc}</span>
+              <span class="num text-[13px] font-bold text-[#8ad1b3]">净票 ${active.votes}/3 · 剩 ${remain} 张</span>
+            </div>
+            <div class="text-[17px] font-semibold leading-snug my-2.5">${active.title}</div>
+            <div class="text-[12.5px] text-[#d6bc8b]/75 text-center pt-2 border-t border-white/10">👈 左滑存疑 · 👉 右滑确真（支持手指/鼠标拖动）</div>
           </div>
         </div>
-      `).join('');
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <button id="btn-swipe-left" class="btn-outline !py-2">✕ 存疑</button>
+          <button id="btn-swipe-right" class="btn-gold !py-2">✓ 我路过，确真</button>
+        </div>` : `
+        <div class="bg-[#181714] text-[#f7f4ee] p-5 rounded-2xl text-center border border-[#d6bc8b]/30 mb-3">
+          <div class="text-[16px] text-[#d6bc8b] font-semibold">今日待核证已全部划完 ✓</div>
+          <div class="text-[13px] text-white/65 mt-1">所有投票已铭刻进不可篡改公开流水</div>
+        </div>`;
 
-      openModal('⚖️ 社区自治 · 花钱买不到的公信榜', `
+      openModal('⚖️ 社区自治 · 1 秒滑动确真', `
         <div class="bg-[#181714] text-[#f7f4ee] p-3.5 rounded-2xl border border-[#d6bc8b]/35 mb-3 flex justify-between items-center">
           <div>
             <div class="text-[12.5px] text-[#d6bc8b]">我的自治信誉（≥200 晋升 2 票评审）</div>
@@ -638,35 +645,68 @@
           <span class="text-[12.5px] bg-[#3d6b59]/35 text-[#8ad1b3] px-2.5 py-1 rounded-full">1票权重</span>
         </div>
 
-        <div class="text-[14px] text-[#b8965a] font-semibold mb-1.5">城市安全 &amp; 器材实测投票（净票 ≥3 上公信库）</div>
-        ${pendingHtml}
+        ${cardHtml}
 
-        <div class="text-[14px] text-[#b8965a] font-semibold mt-3 mb-1.5">花钱买不到的真实公信榜</div>
+        <div class="text-[14px] text-[#b8965a] font-semibold mt-2 mb-1.5">花钱买不到的真实公信榜</div>
         <div class="space-y-1.5 text-[14px] mb-3">
           <div class="flex justify-between bg-[#f6f3ec] p-2.5 rounded-xl"><span>🥇 马牌 GP5000 S TR（器材榜）</span><strong class="num text-[#3d6b59]">18.4万 km</strong></div>
           <div class="flex justify-between bg-[#f6f3ec] p-2.5 rounded-xl"><span>🥇 前滩单车旗舰店（车店榜）</span><strong class="num text-[#b8965a]">99.4 口碑</strong></div>
           <div class="flex justify-between bg-[#f6f3ec] p-2.5 rounded-xl"><span>🥇 苏瑾 · 护路骑士（贡献榜）</span><strong class="num text-[#3d6b59]">14 处隐患</strong></div>
         </div>
 
-        <div class="text-[13.5px] text-[#988f82] mb-1">公开不可篡改信誉流水：</div>
+        <div class="text-[13.5px] text-[#988f82] mb-1">公开不可篡改链式信誉流水：</div>
         <div class="bg-[#f6f3ec] p-3 rounded-xl text-[13px] text-[#686156] space-y-1">
           ${GOV.ledger.slice(0, 3).map(l => `<div>${l}</div>`).join('')}
         </div>
       `);
 
-      document.querySelectorAll('.gov-vote').forEach(b => b.addEventListener('click', () => {
-        const item = GOV.pending.find(x => x.id === b.dataset.id);
-        if (!item || item.voted) return;
-        item.voted = true;
-        const ok = b.dataset.ok === '1';
-        item.votes += ok ? 1 : -1;
-        GOV.rep += 1;
-        GOV.ledger.unshift(`+1  ${ok ? '确真' : '存疑'}「${item.title.slice(0, 12)}」共识一致`);
-        const helpedEl = document.getElementById('impact-helped');
-        if (helpedEl && ok) helpedEl.textContent = '1,976';
-        openGovModal();
-        toast(item.votes >= 3 ? '🏅 你的确真今晨已帮 136 位前滩骑友安全避险！' : '投票已铭刻进公开流水（信誉 +1）');
-      }));
+      const card = document.getElementById('gov-swipe-card');
+      if (!active || !card) return;
+
+      function commitSwipe(ok) {
+        card.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+        card.style.transform = `translate3d(${ok ? 320 : -320}px, 12px, 0) rotate(${ok ? 16 : -16}deg)`;
+        card.style.opacity = '0';
+        setTimeout(() => {
+          active.voted = true;
+          active.votes += ok ? 1 : -1;
+          GOV.rep += 1;
+          GOV.ledger.unshift(`+1  ${ok ? '右滑确真' : '左滑存疑'}「${active.title.slice(0, 12)}」· 链证 0x${Math.floor(Math.random()*9000+1000).toString(16).toUpperCase()}`);
+          const helpedEl = document.getElementById('impact-helped');
+          if (helpedEl && ok) helpedEl.textContent = '1,976';
+          openGovModal();
+          toast(active.votes >= 3 ? '🏅 右滑确真达标！已守护 136 位前滩骑友安全避险' : '已铭刻进不可篡改链式流水（信誉 +1）');
+        }, 200);
+      }
+
+      document.getElementById('btn-swipe-right').addEventListener('click', () => commitSwipe(true));
+      document.getElementById('btn-swipe-left').addEventListener('click', () => commitSwipe(false));
+
+      let startX = 0, curX = 0, dragging = false;
+      const sr = document.getElementById('stamp-r'), sl = document.getElementById('stamp-l');
+      const onStart = x => { dragging = true; startX = x; curX = 0; card.style.transition = 'none'; };
+      const onMove = x => {
+        if (!dragging) return;
+        curX = x - startX;
+        card.style.transform = `translate3d(${curX}px, ${Math.abs(curX) * -0.06}px, 0) rotate(${Math.max(-16, Math.min(16, curX * 0.08))}deg)`;
+        sr.classList.toggle('hidden', curX <= 26);
+        sl.classList.toggle('hidden', curX >= -26);
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (curX > 72) commitSwipe(true);
+        else if (curX < -72) commitSwipe(false);
+        else {
+          card.style.transition = 'transform 0.22s ease';
+          card.style.transform = 'translate3d(0,0,0) rotate(0deg)';
+          sr.classList.add('hidden'); sl.classList.add('hidden');
+        }
+      };
+      card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); onStart(e.clientX); });
+      card.addEventListener('pointermove', e => onMove(e.clientX));
+      card.addEventListener('pointerup', onEnd);
+      card.addEventListener('pointercancel', onEnd);
     }
 
     document.getElementById('btn-helppk').addEventListener('click', openGovModal);

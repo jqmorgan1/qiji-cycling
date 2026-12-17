@@ -33,7 +33,13 @@ Page({
     voteWeight: 1,
     nextRankGap: 82,
     pendingCount: 3,
-    activeVoteItem: null
+    activeVoteItem: null,
+    swipeX: 0,
+    swipeY: 0,
+    swipeRot: 0,
+    swipeOpacity: 1,
+    swipeHint: '',
+    swipeAnimating: false
   },
 
   onLoad() {
@@ -223,10 +229,74 @@ Page({
     this.setData({ govTab: e.currentTarget.dataset.tab });
   },
 
+  /* Tinder 式跟手阻尼滑动：右滑确真 / 左滑存疑 / 上滑已修复 */
+  onSwipeStart(e) {
+    if (!e.touches || !e.touches[0]) return;
+    this._touchStartX = e.touches[0].clientX;
+    this._touchStartY = e.touches[0].clientY;
+    this.setData({ swipeAnimating: false });
+  },
+
+  onSwipeMove(e) {
+    if (!e.touches || !e.touches[0]) return;
+    const dx = e.touches[0].clientX - (this._touchStartX || 0);
+    const dy = e.touches[0].clientY - (this._touchStartY || 0);
+    const rot = Math.max(-16, Math.min(16, dx * 0.08));
+    const item = this.data.activeVoteItem;
+    let hint = '';
+    if (dx > 28) hint = 'right';
+    else if (dx < -28) hint = 'left';
+    else if (dy < -36 && item && item.type === '道路隐患') hint = 'up';
+
+    this.setData({
+      swipeX: Math.round(dx),
+      swipeY: Math.round(dy * 0.45),
+      swipeRot: Math.round(rot * 10) / 10,
+      swipeHint: hint
+    });
+  },
+
+  onSwipeEnd() {
+    const dx = this.data.swipeX || 0;
+    const dy = this.data.swipeY || 0;
+    const item = this.data.activeVoteItem;
+
+    if (dx > 75) {
+      this.flyOutAndResolve('right');
+    } else if (dx < -75) {
+      this.flyOutAndResolve('left');
+    } else if (dy < -42 && item && item.type === '道路隐患') {
+      this.flyOutAndResolve('up');
+    } else {
+      this.setData({ swipeAnimating: true, swipeX: 0, swipeY: 0, swipeRot: 0, swipeHint: '', swipeOpacity: 1 });
+    }
+  },
+
+  flyOutAndResolve(dir) {
+    wx.vibrateShort();
+    const outX = dir === 'right' ? 360 : dir === 'left' ? -360 : 0;
+    const outY = dir === 'up' ? -280 : 20;
+    const outRot = dir === 'right' ? 18 : dir === 'left' ? -18 : 0;
+    this.setData({ swipeAnimating: true, swipeX: outX, swipeY: outY, swipeRot: outRot, swipeOpacity: 0 });
+
+    setTimeout(() => {
+      if (dir === 'up') {
+        this.onMarkHazardResolved();
+      } else {
+        this.castVoteInternal(dir === 'right');
+      }
+      this.setData({ swipeAnimating: false, swipeX: 0, swipeY: 0, swipeRot: 0, swipeHint: '', swipeOpacity: 1 });
+    }, 220);
+  },
+
   onCastVote(e) {
+    const approve = e.currentTarget.dataset.approve === '1';
+    this.flyOutAndResolve(approve ? 'right' : 'left');
+  },
+
+  castVoteInternal(approve) {
     const item = this.data.activeVoteItem;
     if (!item) return;
-    const approve = e.currentTarget.dataset.approve === '1';
     const res = gov.voteItem(item.id, approve);
     if (res.ok) {
       vault.record('trust_consensus', {
@@ -238,7 +308,7 @@ Page({
       }, { trustLevel: 'L2_LIVE_VERIFIED' });
       this.refreshGovState();
     }
-    wx.showToast({ title: res.msg, icon: 'none', duration: 2200 });
+    wx.showToast({ title: res.msg, icon: 'none', duration: 2000 });
   },
 
   onMarkHazardResolved() {
