@@ -22,6 +22,10 @@ Page({
     snapFramePath: '',
     sharePosterPath: '',
     snapIsVideo: false,
+    snapType: 'scenery',
+    hazardSubTag: '',
+    chainHashShort: '',
+    chainSeqLabel: '#0012',
     earnedBadge: '前滩破风骑士',
     currentRide: {
       title: '前滩滨江实拍',
@@ -144,7 +148,32 @@ Page({
   },
 
   onRetake() {
-    this.setData({ mode: 'camera', snapMediaPath: '', snapFramePath: '', snapIsVideo: false });
+    this.setData({
+      mode: 'camera',
+      snapMediaPath: '',
+      snapFramePath: '',
+      snapIsVideo: false,
+      snapType: 'scenery',
+      hazardSubTag: '',
+      chainHashShort: ''
+    });
+  },
+
+  onHazardSubTagTap(e) {
+    const tag = e.currentTarget.dataset.tag;
+    this.setData({ hazardSubTag: tag });
+    const entry = vault.record('road_safety', {
+      action: 'hazard_subtype_tag',
+      subtype: tag,
+      landmark: this.data.locationLabel,
+      title: this.data.currentRide.title
+    }, {
+      trustLevel: this._hasLiveGps ? 'L2_LIVE_VERIFIED' : 'L1_SELF_REPORTED',
+      geo: this._lastGeo
+    });
+    const shortHash = entry.recordHash ? `${entry.recordHash.slice(0, 6)}...${entry.recordHash.slice(-4)}` : '';
+    this.setData({ chainHashShort: shortHash });
+    wx.showToast({ title: `已标注「${tag}」· 链证更新`, icon: 'none' });
   },
 
   processCapturedMedia(mediaPath, isVideo, framePath, captureSource) {
@@ -193,6 +222,8 @@ Page({
         const badge = `${BADGE_BY_TYPE[info.type] || defaultBadge} · ${check.badgeLabel}`;
         const patch = {
           earnedBadge: badge,
+          snapType: info.type || 'scenery',
+          hazardSubTag: '',
           'currentRide.title': info.title || `${loc}骑行战报`,
           'currentRide.oneLiner': info.oneLiner || '状态在线，直接发群分享。'
         };
@@ -221,7 +252,7 @@ Page({
             : (info.type === 'repair' || info.type === 'bike')
               ? 'gear_telemetry'
               : 'biomech_feel';
-          vault.record(domain, {
+          const entry = vault.record(domain, {
             snapType: info.type,
             captureSource: source,
             isVideo,
@@ -236,9 +267,13 @@ Page({
             trustLevel: 'L2_LIVE_VERIFIED',
             geo: this._lastGeo
           });
+          const shortHash = entry.recordHash ? `${entry.recordHash.slice(0, 6)}...${entry.recordHash.slice(-4)}` : '';
+          const seqLabel = '#' + String(12 + (entry.seq || 1)).padStart(4, '0');
+          this.setData({ chainHashShort: shortHash, chainSeqLabel: seqLabel });
           cloudUtil.saveCloudReport({
             riderName: app.globalData.rider.name,
             trustLevel: 'L2',
+            recordHash: entry.recordHash,
             geo: this._lastGeo,
             badge,
             location: loc,
@@ -342,12 +377,15 @@ Page({
 
         const app = getApp();
         const memberNo = (app.globalData && app.globalData.rider && app.globalData.rider.memberNo) || 'No. 008';
+        const stamp = this.data.chainHashShort
+          ? `FOUNDING ${memberNo} · 链证 ${this.data.chainHashShort}`
+          : `FOUNDING ${memberNo} · 真迹 ${this.data.chainSeqLabel || '#0012'}`;
         ctx.fillStyle = '#77b59b';
         ctx.font = '600 21px sans-serif';
         ctx.fillText('● 凡所踏过，皆成骑迹 · ' + loc, 58, 938);
         ctx.fillStyle = '#d6bc8b';
         ctx.textAlign = 'right';
-        ctx.fillText(`FOUNDING ${memberNo} · 真迹 #0419`, 692, 938);
+        ctx.fillText(stamp, 692, 938);
         ctx.textAlign = 'left';
 
         wx.canvasToTempFilePath({

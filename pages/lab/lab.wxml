@@ -47,7 +47,8 @@
 
       <view class="serif" style="font-size: 46rpx; font-weight: 600;">{{currentRide.title}}</view>
 
-      <view class="grid-3" style="margin: 22rpx 0; padding: 22rpx 0; border-top: 1rpx solid rgba(247,244,238,0.12); border-bottom: 1rpx solid rgba(247,244,238,0.12);">
+      <!-- 仅在识别到码表战报时显示三项大数，拍路况/风景时绝不显示无关假数字 -->
+      <view wx:if="{{snapType === 'computer'}}" class="grid-3" style="margin: 22rpx 0; padding: 22rpx 0; border-top: 1rpx solid rgba(247,244,238,0.12); border-bottom: 1rpx solid rgba(247,244,238,0.12);">
         <view>
           <view class="t-meta-dark">里程</view>
           <view class="num t-num" style="margin-top: 6rpx;">{{currentRide.distanceKm}}<text style="font-size: 26rpx; color: #d6bc8b;"> km</text></view>
@@ -62,7 +63,19 @@
         </view>
       </view>
 
-      <view class="t-body" style="color: #f7f4ee; margin-bottom: 28rpx;">「{{currentRide.oneLiner}}」</view>
+      <!-- 拍到道路隐患时：0.5 秒轻点细分标签，让城市路况数据纯度拉满 -->
+      <view wx:if="{{snapType === 'hazard'}}" style="display: flex; gap: 12rpx; margin: 20rpx 0;">
+        <view class="badge-gold" style="background: {{hazardSubTag === '积水湿滑' ? '#d6bc8b' : 'rgba(247,244,238,0.10)'}}; color: {{hazardSubTag === '积水湿滑' ? '#161512' : '#f7f4ee'}};" data-tag="积水湿滑" bindtap="onHazardSubTagTap">积水湿滑</view>
+        <view class="badge-gold" style="background: {{hazardSubTag === '路面坑洼' ? '#d6bc8b' : 'rgba(247,244,238,0.10)'}}; color: {{hazardSubTag === '路面坑洼' ? '#161512' : '#f7f4ee'}};" data-tag="路面坑洼" bindtap="onHazardSubTagTap">路面坑洼</view>
+        <view class="badge-gold" style="background: {{hazardSubTag === '施工占道' ? '#d6bc8b' : 'rgba(247,244,238,0.10)'}}; color: {{hazardSubTag === '施工占道' ? '#161512' : '#f7f4ee'}};" data-tag="施工占道" bindtap="onHazardSubTagTap">施工占道</view>
+      </view>
+
+      <view class="t-body" style="color: #f7f4ee; margin: 18rpx 0 16rpx;">「{{currentRide.oneLiner}}」</view>
+
+      <!-- 真实链上真迹哈希印章（无币合规，纯粹不可篡改溯源荣誉） -->
+      <view wx:if="{{chainHashShort}}" class="num" style="font-size: 25rpx; color: #8ad1b3; margin-bottom: 24rpx;">
+        ● 链上真迹 {{chainSeqLabel}} · 指纹 {{chainHashShort}}
+      </view>
 
       <view style="display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 14rpx;">
         <view class="btn-dark-ghost" style="padding: 22rpx 12rpx;" bindtap="onRetake">重拍</view>
