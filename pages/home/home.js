@@ -7,6 +7,7 @@ const cityPack = require('../../config/city-pack');
 
 Page({
   data: {
+    cityName: cityPack.cityName || '上海前滩',
     cityNodeName: cityPack.nodeLabel || '上海前滩节点',
     rider: app.globalData.rider,
     weather: app.globalData.weather,
@@ -229,6 +230,27 @@ Page({
   },
 
   onCloseProfile() { this.setData({ showProfile: false }); },
+
+  onInspectVaultChain() {
+    const check = vault.verifyChainIntegrity();
+    const summary = vault.getVaultSummary();
+    const head = check.headHash || '0xQIJI000000000000';
+    wx.showModal({
+      title: '🔗 骑迹开放数据链校验',
+      content: `节点：${this.data.cityNodeName}\n状态：${check.valid ? '链完整性校验通过 ✓' : '检测到异常'}\n链头指纹：${head}\n本机真迹：${summary.l2Count} 条（路况 ${summary.byDomain.road_safety} / 体感 ${summary.byDomain.biomech_feel} / 器材 ${summary.byDomain.gear_telemetry} / 共识 ${summary.byDomain.trust_consensus}）`,
+      confirmText: '复制 JSONL',
+      cancelText: '关闭',
+      confirmColor: '#b8965a',
+      success(res) {
+        if (res.confirm) {
+          wx.setClipboardData({
+            data: vault.exportJSONL(),
+            success() { wx.showToast({ title: '开放协议 JSONL 已复制', icon: 'success' }); }
+          });
+        }
+      }
+    });
+  },
 
   onDraftInput(e) {
     const field = e.currentTarget.dataset.field;

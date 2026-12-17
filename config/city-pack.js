@@ -17,6 +17,7 @@ module.exports = {
   classicRoutes: {
     qiantan: {
       id: 'qiantan',
+      shortName: '前滩',
       name: '前滩滨江绿道 · 32km 折返',
       dist: '32 km',
       elev: '85 m',
@@ -35,6 +36,7 @@ module.exports = {
     },
     dishui: {
       id: 'dishui',
+      shortName: '滴水湖',
       name: '前滩 → 临港滴水湖 · 104km',
       dist: '104 km',
       elev: '185 m',
@@ -52,6 +54,7 @@ module.exports = {
     },
     dianshan: {
       id: 'dianshan',
+      shortName: '淀山湖',
       name: '淀山湖彩虹桥防汛路 · 62km',
       dist: '62 km',
       elev: '120 m',

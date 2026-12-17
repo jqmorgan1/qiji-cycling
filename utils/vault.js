@@ -145,9 +145,26 @@ function getVaultSummary() {
   };
 }
 
+/**
+ * 导出标准 JSONL（每行一条开放协议真迹，可直接用于模型微调或社区共建分析）
+ */
+function exportJSONL() {
+  const list = loadRecords();
+  if (!list.length) {
+    return JSON.stringify({
+      schemaVersion: '1.0',
+      cityId: cityPack.cityId || 'shanghai-qiantan',
+      genesisHash: GENESIS_HASH,
+      note: '尚无新采集记录，拍一张实景或标注体感即可开始生链'
+    });
+  }
+  return list.slice().reverse().map(item => JSON.stringify(item)).join('\n');
+}
+
 module.exports = {
   record,
   loadRecords,
   verifyChainIntegrity,
-  getVaultSummary
+  getVaultSummary,
+  exportJSONL
 };

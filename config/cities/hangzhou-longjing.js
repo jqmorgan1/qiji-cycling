@@ -8,6 +8,7 @@ module.exports = {
   classicRoutes: {
     qiantan: {
       id: 'qiantan',
+      shortName: '龙井茶山',
       name: '龙井村 → 梅家坞经典茶山 · 28km',
       dist: '28 km',
       elev: '410 m',
@@ -24,6 +25,7 @@ module.exports = {
     },
     dishui: {
       id: 'dishui',
+      shortName: '钱塘江',
       name: '钱塘江滨江绿道 · 45km 平路',
       dist: '45 km',
       elev: '40 m',
@@ -39,6 +41,7 @@ module.exports = {
     },
     dianshan: {
       id: 'dianshan',
+      shortName: '湘湖',
       name: '湘湖环湖恢复局 · 24km',
       dist: '24 km',
       elev: '75 m',

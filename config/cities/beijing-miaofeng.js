@@ -8,6 +8,7 @@ module.exports = {
   classicRoutes: {
     qiantan: {
       id: 'qiantan',
+      shortName: '妙峰山',
       name: '妙峰山牌楼 → 金顶 · 21km 爬坡',
       dist: '21 km',
       elev: '880 m',
@@ -24,6 +25,7 @@ module.exports = {
     },
     dishui: {
       id: 'dishui',
+      shortName: '戒台寺',
       name: '戒台寺 → 潭柘寺经典拉练 · 48km',
       dist: '48 km',
       elev: '620 m',
@@ -39,6 +41,7 @@ module.exports = {
     },
     dianshan: {
       id: 'dianshan',
+      shortName: '温榆河',
       name: '长安街夜骑 / 温榆河绿道 · 36km',
       dist: '36 km',
       elev: '45 m',

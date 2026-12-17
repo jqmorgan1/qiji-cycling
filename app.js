@@ -1,11 +1,12 @@
 // 骑迹 QÍJÌ — 全局入口（含本地档案、徽章墙持久化与微信云开发初始化）
 const cloudUtil = require('./utils/cloud');
+const cityPack = require('./config/city-pack');
 
 const DEFAULT_RIDER = {
   name: 'Alex Chen',
   avatarUrl: '',
   memberNo: 'No. 008',
-  club: '上海前滩核心车队',
+  club: cityPack.defaultClub || '上海前滩核心车队',
   bike: 'Tarmac SL8 · 28c',
   role: '车友',
   tier: 'CAT 2 · 黄金进阶',

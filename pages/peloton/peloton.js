@@ -16,6 +16,10 @@ Page({
     signed: false,
     quickInput: '',
     routeId: 'qiantan',
+    routeTabs: Object.keys(weatherUtil.CLASSIC_ROUTES).map(k => ({
+      id: k,
+      label: weatherUtil.CLASSIC_ROUTES[k].shortName || weatherUtil.CLASSIC_ROUTES[k].name.slice(0, 4)
+    })),
     currentRoute: weatherUtil.CLASSIC_ROUTES.qiantan,
     mapCenter: weatherUtil.CLASSIC_ROUTES.qiantan.center,
     polyline: [],

@@ -44,12 +44,10 @@
     </view>
   </view>
 
-  <!-- 3. 原生腾讯地图：经典路线 + 生存点位 -->
+  <!-- 3. 原生腾讯地图：经典路线 + 生存点位（自动读取当前城市包） -->
   <view class="card">
     <view class="chip-row" style="margin-top: 0;">
-      <view class="chip {{routeId === 'qiantan' ? 'active' : ''}}" data-id="qiantan" bindtap="onRouteTap">前滩</view>
-      <view class="chip {{routeId === 'dishui' ? 'active' : ''}}" data-id="dishui" bindtap="onRouteTap">滴水湖</view>
-      <view class="chip {{routeId === 'dianshan' ? 'active' : ''}}" data-id="dianshan" bindtap="onRouteTap">淀山湖</view>
+      <view wx:for="{{routeTabs}}" wx:key="id" class="chip {{routeId === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="onRouteTap">{{item.label}}</view>
     </view>
     <map class="route-map" latitude="{{mapCenter.latitude}}" longitude="{{mapCenter.longitude}}" scale="{{mapCenter.scale}}" polyline="{{polyline}}" markers="{{markers}}" show-location="true" enable-zoom="true" enable-scroll="true" />
     <view class="t-h2">{{currentRoute.name}}</view>

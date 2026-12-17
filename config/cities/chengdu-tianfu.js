@@ -8,6 +8,7 @@ module.exports = {
   classicRoutes: {
     qiantan: {
       id: 'qiantan',
+      shortName: '天府绿道',
       name: '天府绿道绕城一圈 · 100km',
       dist: '100 km',
       elev: '240 m',
@@ -25,6 +26,7 @@ module.exports = {
     },
     dishui: {
       id: 'dishui',
+      shortName: '龙泉山',
       name: '龙泉山仰天窝爬坡 · 34km',
       dist: '34 km',
       elev: '520 m',
@@ -40,6 +42,7 @@ module.exports = {
     },
     dianshan: {
       id: 'dianshan',
+      shortName: '兴隆湖',
       name: '兴隆湖环湖晨骑 · 26km',
       dist: '26 km',
       elev: '60 m',
